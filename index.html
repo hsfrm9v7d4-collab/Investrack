@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="InvestTrack">
+<meta name="theme-color" content="#171614">
+<title>InvestTrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<style>
+/* ===== DESIGN TOKENS ===== */
+:root {
+  --font-body: 'Inter', 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Courier New', monospace;
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --radius-sm: 0.375rem; --radius-md: 0.5rem;
+  --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+  --transition-interactive: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme="dark"] {
+  --color-bg: #0f0e0d;
+  --color-surface: #171614;
+  --color-surface-2: #1d1c1a;
+  --color-surface-3: #242321;
+  --color-surface-offset: #2a2927;
+  --color-divider: #2e2d2b;
+  --color-border: #353432;
+  --color-text: #e8e6e3;
+  --color-text-muted: #8a8885;
+  --color-text-faint: #55534f;
+  --color-primary: #f0a500;
+  --color-primary-dim: rgba(240,165,0,0.12);
+  --color-primary-hover: #e09500;
+  --color-success: #5aa832;
+  --color-success-dim: rgba(90,168,50,0.12);
+  --color-error: #e04a4a;
+  --color-error-dim: rgba(224,74,74,0.12);
+  --color-btc: #f7931a;
+  --color-btc-dim: rgba(247,147,26,0.12);
+  --color-gold: #d4af37;
+  --color-gold-dim: rgba(212,175,55,0.12);
+  --color-grid-spot: #4f98a3;
+  --color-grid-futures: #a86fdf;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.4);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.5);
+}
+
+[data-theme="light"] {
+  --color-bg: #f5f4f0;
+  --color-surface: #ffffff;
+  --color-surface-2: #f9f8f5;
+  --color-surface-3: #f2f1ed;
+  --color-surface-offset: #eceae5;
+  --color-divider: #dddbd7;
+  --color-border: #d0cec9;
+  --color-text: #1a1917;
+  --color-text-muted: #6b6965;
+  --color-text-faint: #b0ada8;
+  --color-primary: #c87d00;
+  --color-primary-dim: rgba(200,125,0,0.1);
+  --color-primary-hover: #b86e00;
+  --color-success: #3d8a1e;
+  --color-success-dim: rgba(61,138,30,0.1);
+  --color-error: #c93030;
+  --color-error-dim: rgba(201,48,48,0.1);
+  --color-btc: #e8820a;
+  --color-btc-dim: rgba(232,130,10,0.1);
+  --color-gold: #b8960a;
+  --color-gold-dim: rgba(184,150,10,0.1);
+  --color-grid-spot: #0a7a85;
+  --color-grid-futures: #7a4ab8;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg: 0 12px 40px rgba(0,0,0,0.14);
+}
+
+/* ===== BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: none; text-size-adjust: none; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body { min-height: 100dvh; font-family: var(--font-body); font-size: var(--text-sm); color: var(--color-text); background: var(--color-bg); overflow-x: hidden; }
+button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+input, select { font: inherit; color: inherit; }
+table { border-collapse: collapse; width: 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border-width: 0; }
+
+/* ===== APP SHELL ===== */
+.app-shell { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: auto 1fr; min-height: 100dvh; }
+
+/* ===== TOP BAR ===== */
+.topbar {
+  grid-column: 1 / -1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: var(--space-3); }
+.topbar-brand svg { color: var(--color-primary); }
+.brand-name { font-size: var(--text-base); font-weight: 700; letter-spacing: -0.02em; }
+.brand-name span { color: var(--color-primary); }
+.topbar-actions { display: flex; align-items: center; gap: var(--space-3); }
+.btn-icon { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: var(--radius-md); color: var(--color-text-muted); transition: background var(--transition-interactive), color var(--transition-interactive); }
+.btn-icon:hover { background: var(--color-surface-offset); color: var(--color-text); }
+.last-update { font-size: var(--text-xs); color: var(--color-text-faint); font-family: var(--font-mono); }
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-divider);
+  padding: var(--space-4) var(--space-3);
+  display: flex; flex-direction: column; gap: var(--space-1);
+  position: sticky; top: 53px; height: calc(100dvh - 53px);
+  overflow-y: auto;
+}
+.nav-section-label { font-size: var(--text-xs); color: var(--color-text-faint); text-transform: uppercase; letter-spacing: 0.08em; padding: var(--space-4) var(--space-3) var(--space-2); font-weight: 600; }
+.nav-item {
+  display: flex; align-items: center; gap: var(--space-3);
+  padding: var(--space-2) var(--space-3); border-radius: var(--radius-md);
+  font-size: var(--text-sm); color: var(--color-text-muted); font-weight: 500;
+  transition: background var(--transition-interactive), color var(--transition-interactive);
+  cursor: pointer; user-select: none;
+}
+.nav-item:hover { background: var(--color-surface-offset); color: var(--color-text); }
+.nav-item.active { background: var(--color-primary-dim); color: var(--color-primary); }
+.nav-item i { width: 18px; height: 18px; flex-shrink: 0; }
+
+/* ===== MAIN CONTENT ===== */
+.main { padding: var(--space-6); overflow-y: auto; }
+.page { display: none; }
+.page.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== PAGE HEADER ===== */
+.page-header { margin-bottom: var(--space-6); }
+.page-title { font-size: var(--text-xl); font-weight: 700; letter-spacing: -0.02em; margin-bottom: var(--space-1); }
+.page-subtitle { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+.card-title { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); font-weight: 600; margin-bottom: var(--space-3); }
+
+/* ===== GRID LAYOUTS ===== */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-4); }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4); }
+.grid-kpi { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr)); gap: var(--space-4); margin-bottom: var(--space-6); }
+.grid-charts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); margin-bottom: var(--space-6); }
+.col-span-2 { grid-column: span 2; }
+
+/* ===== KPI CARDS ===== */
+.kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+.kpi-label { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.08em; color: var(--color-text-muted); font-weight: 600; margin-bottom: var(--space-2); }
+.kpi-value { font-size: var(--text-xl); font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.02em; margin-bottom: var(--space-1); transition: color 0.3s ease; }
+.kpi-delta { font-size: var(--text-xs); font-weight: 600; display: flex; align-items: center; gap: var(--space-1); }
+.delta-up { color: var(--color-success); }
+.delta-down { color: var(--color-error); }
+.delta-flat { color: var(--color-text-faint); }
+.kpi-sub { font-size: var(--text-xs); color: var(--color-text-faint); margin-top: var(--space-1); }
+
+/* ===== ASSET COLORS ===== */
+.asset-btc { color: var(--color-btc); }
+.asset-gold { color: var(--color-gold); }
+.asset-spot { color: var(--color-grid-spot); }
+.asset-futures { color: var(--color-grid-futures); }
+.bg-btc { background: var(--color-btc-dim); }
+.bg-gold { background: var(--color-gold-dim); }
+.bg-spot { background: rgba(79,152,163,0.12); }
+.bg-futures { background: rgba(168,111,223,0.12); }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; border-radius: var(--radius-lg); }
+.data-table { font-size: var(--text-sm); }
+.data-table th { font-size: var(--text-xs); text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); font-weight: 600; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-divider); text-align: left; }
+.data-table td { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--color-divider); font-variant-numeric: tabular-nums lining-nums; vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--color-surface-offset); }
+.data-table .num { font-family: var(--font-mono); text-align: right; }
+
+/* ===== BADGES ===== */
+.badge { display: inline-flex; align-items: center; padding: 2px var(--space-2); border-radius: var(--radius-full); font-size: var(--text-xs); font-weight: 600; }
+.badge-spot { background: rgba(79,152,163,0.15); color: var(--color-grid-spot); }
+.badge-futures { background: rgba(168,111,223,0.15); color: var(--color-grid-futures); }
+.badge-long { background: var(--color-success-dim); color: var(--color-success); }
+.badge-short { background: var(--color-error-dim); color: var(--color-error); }
+.badge-income { background: var(--color-success-dim); color: var(--color-success); }
+.badge-expense { background: var(--color-error-dim); color: var(--color-error); }
+.badge-saving { background: var(--color-primary-dim); color: var(--color-primary); }
+
+/* ===== BUTTONS ===== */
+.btn { display: inline-flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-4); border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 600; cursor: pointer; transition: all var(--transition-interactive); border: none; }
+.btn-primary { background: var(--color-primary); color: #000; }
+.btn-primary:hover { background: var(--color-primary-hover); }
+.btn-ghost { background: transparent; border: 1px solid var(--color-border); color: var(--color-text-muted); }
+.btn-ghost:hover { background: var(--color-surface-offset); color: var(--color-text); }
+.btn-danger { background: var(--color-error-dim); color: var(--color-error); }
+.btn-danger:hover { background: var(--color-error); color: #fff; }
+.btn-sm { padding: var(--space-1) var(--space-3); font-size: var(--text-xs); }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: var(--space-4); }
+.form-label { display: block; font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-text-muted); margin-bottom: var(--space-2); }
+.form-input, .form-select {
+  width: 100%; padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2); border: 1px solid var(--color-border);
+  border-radius: var(--radius-md); font-size: var(--text-sm); color: var(--color-text);
+  transition: border-color var(--transition-interactive), box-shadow var(--transition-interactive);
+}
+.form-input:focus, .form-select:focus { outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 3px var(--color-primary-dim); }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+.form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-4); }
+
+/* ===== MODAL ===== */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: var(--space-4); }
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+.modal { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); padding: var(--space-6); width: 100%; max-width: 480px; box-shadow: var(--shadow-lg); max-height: 90dvh; overflow-y: auto; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-5); }
+.modal-title { font-size: var(--text-lg); font-weight: 700; }
+.modal-footer { display: flex; gap: var(--space-3); justify-content: flex-end; margin-top: var(--space-5); }
+
+/* ===== SECTION HEADER ===== */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4); }
+.section-title { font-size: var(--text-base); font-weight: 700; }
+
+/* ===== PROGRESS BAR ===== */
+.progress-bar { height: 6px; background: var(--color-surface-offset); border-radius: var(--radius-full); overflow: hidden; margin-top: var(--space-2); }
+.progress-fill { height: 100%; border-radius: var(--radius-full); transition: width 0.6s cubic-bezier(0.16,1,0.3,1); }
+
+/* ===== CHART CONTAINER ===== */
+.chart-container { position: relative; }
+.chart-wrap { padding: var(--space-2) 0; }
+
+/* ===== PRICE TICKER ===== */
+.price-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider); }
+.price-row:last-child { border-bottom: none; }
+.price-icon { width: 32px; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+.price-info { flex: 1; min-width: 0; }
+.price-name { font-size: var(--text-sm); font-weight: 600; }
+.price-sub { font-size: var(--text-xs); color: var(--color-text-muted); }
+.price-value { font-family: var(--font-mono); font-size: var(--text-base); font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
+.price-change { font-family: var(--font-mono); font-size: var(--text-xs); font-weight: 600; text-align: right; }
+
+/* ===== MONTH NAV ===== */
+.month-nav { display: flex; align-items: center; gap: var(--space-3); }
+.month-label { font-size: var(--text-base); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 120px; text-align: center; }
+
+/* ===== EXPENSE CATEGORY ===== */
+.expense-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) 0; border-bottom: 1px solid var(--color-divider); }
+.expense-row:last-child { border-bottom: none; }
+.expense-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.expense-name { flex: 1; font-size: var(--text-sm); }
+.expense-amount { font-family: var(--font-mono); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
+.expense-bar { flex: 0 0 80px; height: 4px; background: var(--color-surface-offset); border-radius: var(--radius-full); overflow: hidden; }
+.expense-bar-fill { height: 100%; border-radius: var(--radius-full); }
+
+/* ===== INCOME/EXPENSE SUMMARY ===== */
+.balance-positive { color: var(--color-success); }
+.balance-negative { color: var(--color-error); }
+
+/* ===== LOADING PULSE ===== */
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.loading { animation: pulse 1.5s ease-in-out infinite; color: var(--color-text-faint); }
+
+/* ===== LIVE INDICATOR ===== */
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-success); animation: pulse 2s ease-in-out infinite; display: inline-block; }
+.live-badge { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-xs); color: var(--color-text-muted); background: var(--color-surface-offset); padding: 2px var(--space-2); border-radius: var(--radius-full); }
+
+/* ===== MOBILE BOTTOM NAV ===== */
+.bottom-nav { display: none; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  .app-shell { grid-template-columns: 200px 1fr; }
+}
+@media (max-width: 768px) {
+  .app-shell { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; }
+  .sidebar { display: none; }
+  .topbar { padding: var(--space-3) var(--space-4); }
+  .main { padding: var(--space-4); padding-bottom: 80px; }
+  .grid-kpi { grid-template-columns: repeat(2, 1fr); }
+  .grid-charts { grid-template-columns: 1fr; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .col-span-2 { grid-column: span 1; }
+  .form-row { grid-template-columns: 1fr; }
+  .form-row-3 { grid-template-columns: 1fr; }
+  .bottom-nav {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--color-surface); border-top: 1px solid var(--color-divider);
+    padding: var(--space-2) var(--space-4); padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    z-index: 100; gap: var(--space-1);
+  }
+  .bottom-nav-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: var(--space-2) var(--space-2); border-radius: var(--radius-md);
+    font-size: 10px; color: var(--color-text-faint); cursor: pointer;
+    transition: all var(--transition-interactive); min-height: 44px; justify-content: center;
+  }
+  .bottom-nav-item.active { color: var(--color-primary); }
+  .bottom-nav-item i { width: 20px; height: 20px; }
+  .page-title { font-size: var(--text-lg); }
+}
+@media (max-width: 420px) {
+  .grid-kpi { grid-template-columns: 1fr 1fr; }
+  .kpi-value { font-size: var(--text-lg); }
+}
+
+/* ===== TOAST ===== */
+.toast-container { position: fixed; bottom: var(--space-6); right: var(--space-6); z-index: 300; display: flex; flex-direction: column; gap: var(--space-2); pointer-events: none; }
+@media (max-width: 768px) { .toast-container { bottom: 90px; left: var(--space-4); right: var(--space-4); } }
+.toast { background: var(--color-surface-3); border: 1px solid var(--color-border); border-radius: var(--radius-lg); padding: var(--space-3) var(--space-4); font-size: var(--text-sm); box-shadow: var(--shadow-lg); animation: slideInToast 0.3s ease; pointer-events: all; display: flex; align-items: center; gap: var(--space-2); }
+@keyframes slideInToast { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+.toast.success { border-left: 3px solid var(--color-success); }
+.toast.error { border-left: 3px solid var(--color-error); }
+
+/* ===== DIVIDER ===== */
+.divider { height: 1px; background: var(--color-divider); margin: var(--space-4) 0; }
+
+/* ===== PORTFOLIO DONUT CENTER ===== */
+.chart-center-label { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; pointer-events: none; }
+.chart-center-value { font-size: var(--text-lg); font-weight: 700; font-family: var(--font-mono); }
+.chart-center-sub { font-size: var(--text-xs); color: var(--color-text-muted); }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" aria-label="InvestTrack logo">
+      <rect width="28" height="28" rx="7" fill="currentColor" opacity="0.1"/>
+      <path d="M6 20 L10 13 L14 16 L18 9 L22 12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="22" cy="12" r="2.5" fill="currentColor"/>
+      <circle cx="14" cy="6" r="1.5" fill="currentColor" opacity="0.5"/>
+    </svg>
+    <span class="brand-name">Invest<span>Track</span></span>
+  </div>
+  <div class="topbar-actions">
+    <span class="live-badge"><span class="live-dot"></span><span id="lastUpdateTime">cargando...</span></span>
+    <button class="btn-icon" onclick="refreshPrices()" aria-label="Actualizar precios" title="Actualizar precios">
+      <i data-lucide="refresh-cw" style="width:16px;height:16px;"></i>
+    </button>
+    <button class="btn-icon" onclick="exportData()" aria-label="Exportar datos" title="Exportar datos (JSON)">
+      <i data-lucide="download" style="width:16px;height:16px;"></i>
+    </button>
+    <label class="btn-icon" style="cursor:pointer" aria-label="Importar datos" title="Importar datos (JSON)">
+      <i data-lucide="upload" style="width:16px;height:16px;"></i>
+      <input type="file" accept=".json" onchange="importData(event)" style="display:none">
+    </label>
+    <button class="btn-icon" data-theme-toggle aria-label="Cambiar tema">
+      <i data-lucide="sun" style="width:16px;height:16px;"></i>
+    </button>
+  </div>
+</header>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" aria-label="Navegación principal">
+  <span class="nav-section-label">Inversiones</span>
+  <button class="nav-item active" onclick="navigate('portfolio')" id="nav-portfolio">
+    <i data-lucide="pie-chart"></i> Portfolio
+  </button>
+  <button class="nav-item" onclick="navigate('positions')" id="nav-positions">
+    <i data-lucide="layers"></i> Posiciones
+  </button>
+  <button class="nav-item" onclick="navigate('bots')" id="nav-bots">
+    <i data-lucide="bot"></i> Grid Bots
+  </button>
+  <span class="nav-section-label">Finanzas</span>
+  <button class="nav-item" onclick="navigate('gastos')" id="nav-gastos">
+    <i data-lucide="wallet"></i> Gastos
+  </button>
+  <button class="nav-item" onclick="navigate('balance')" id="nav-balance">
+    <i data-lucide="bar-chart-2"></i> Balance Mes
+  </button>
+  <span class="nav-section-label">Deuda</span>
+  <button class="nav-item" onclick="navigate('creditos')" id="nav-creditos">
+    <i data-lucide="credit-card"></i> Créditos
+  </button>
+  <span class="nav-section-label">Historial</span>
+  <button class="nav-item" onclick="navigate('compras')" id="nav-compras">
+    <i data-lucide="shopping-cart"></i> Compras DCA
+  </button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+
+  <!-- === PAGE: PORTFOLIO === -->
+  <div class="page active" id="page-portfolio">
+    <div class="page-header">
+      <h1 class="page-title">Portfolio</h1>
+      <p class="page-subtitle">Resumen global de tus inversiones</p>
+    </div>
+
+    <!-- KPI STRIP -->
+    <div class="grid-kpi" id="kpi-strip">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Invertido</div>
+        <div class="kpi-value" id="kpi-total">—</div>
+        <div class="kpi-delta delta-flat" id="kpi-total-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">BTC</div>
+        <div class="kpi-value asset-btc" id="kpi-btc">—</div>
+        <div class="kpi-delta" id="kpi-btc-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">XAUt (Oro)</div>
+        <div class="kpi-value asset-gold" id="kpi-gold">—</div>
+        <div class="kpi-delta" id="kpi-gold-delta">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Grid Bots PnL</div>
+        <div class="kpi-value asset-spot" id="kpi-bots-pnl">—</div>
+        <div class="kpi-delta" id="kpi-bots-delta">—</div>
+      </div>
+    </div>
+
+    <!-- CHARTS ROW -->
+    <div class="grid-charts">
+      <div class="card">
+        <div class="card-title">Distribución Portfolio</div>
+        <div class="chart-container chart-wrap" style="height:240px;">
+          <canvas id="chartDonut"></canvas>
+          <div class="chart-center-label">
+            <div class="chart-center-value" id="donut-center-val">—</div>
+            <div class="chart-center-sub">Total USD</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Precios en Tiempo Real</div>
+        <div id="price-ticker">
+          <div class="price-row">
+            <div class="price-icon bg-btc" style="color:var(--color-btc)">₿</div>
+            <div class="price-info"><div class="price-name">Bitcoin</div><div class="price-sub">BTC/USDT</div></div>
+            <div style="text-align:right"><div class="price-value asset-btc" id="ticker-btc-price">—</div><div class="price-change" id="ticker-btc-change">—</div></div>
+          </div>
+          <div class="price-row">
+            <div class="price-icon bg-gold" style="color:var(--color-gold)">Au</div>
+            <div class="price-info"><div class="price-name">Tether Gold</div><div class="price-sub">XAUT/USDT</div></div>
+            <div style="text-align:right"><div class="price-value asset-gold" id="ticker-xaut-price">—</div><div class="price-change" id="ticker-xaut-change">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PERFORMANCE BAR CHART -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Rendimiento por Activo</span>
+        <span class="live-badge"><span class="live-dot"></span>Precios live</span>
+      </div>
+      <div style="height:200px;"><canvas id="chartPerf"></canvas></div>
+    </div>
+  </div>
+
+  <!-- === PAGE: POSICIONES === -->
+  <div class="page" id="page-positions">
+    <div class="page-header">
+      <h1 class="page-title">Posiciones</h1>
+      <p class="page-subtitle">Tus activos spot: BTC y XAUT</p>
+    </div>
+
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="section-header">
+        <span class="section-title">Activos</span>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-position')"><i data-lucide="plus" style="width:14px;height:14px;"></i> Añadir</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Activo</th><th>Cantidad</th><th>Precio Entrada</th><th>Precio Actual</th><th>Valor USD</th><th>PnL $</th><th>PnL %</th><th></th>
+          </tr></thead>
+          <tbody id="positions-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- === PAGE: BOTS === -->
+  <div class="page" id="page-bots">
+    <div class="page-header">
+      <h1 class="page-title">Grid Bots</h1>
+      <p class="page-subtitle">Bots de grid spot y futuros</p>
+    </div>
+
+    <div class="grid-kpi" style="margin-bottom:var(--space-4)">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Bots</div>
+        <div class="kpi-value" id="bots-count">0</div>
+        <div class="kpi-sub">activos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Capital Asignado</div>
+        <div class="kpi-value" id="bots-capital">$0</div>
+        <div class="kpi-sub">en grids</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PnL Grid Total</div>
+        <div class="kpi-value" id="bots-pnl">$0</div>
+        <div class="kpi-sub">ganancias acumuladas</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">ROI Grids</div>
+        <div class="kpi-value" id="bots-roi">0%</div>
+        <div class="kpi-sub">sobre capital</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Bots Activos</span>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-bot')"><i data-lucide="plus" style="width:14px;height:14px;"></i> Nuevo Bot</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Par</th><th>Tipo</th><th>Capital</th><th>Rango Grid</th><th>Grillas</th><th>PnL</th><th>ROI%</th><th>Estado</th><th></th>
+          </tr></thead>
+          <tbody id="bots-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- === PAGE: GASTOS === -->
+  <div class="page" id="page-gastos">
+    <div class="page-header">
+      <h1 class="page-title">Gastos</h1>
+      <p class="page-subtitle">Control de gastos e ingresos mensuales</p>
+    </div>
+
+    <div class="section-header" style="margin-bottom:var(--space-4)">
+      <div class="month-nav">
+        <button class="btn-icon" onclick="changeMonth(-1)"><i data-lucide="chevron-left" style="width:18px;height:18px;"></i></button>
+        <span class="month-label" id="month-display">—</span>
+        <button class="btn-icon" onclick="changeMonth(1)"><i data-lucide="chevron-right" style="width:18px;height:18px;"></i></button>
+      </div>
+      <div style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-ghost btn-sm" onclick="openCopyModal()" title="Copiar gastos del mes anterior">
+          <i data-lucide="copy" style="width:14px;height:14px;"></i> Copiar mes anterior
+        </button>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-tx')"><i data-lucide="plus" style="width:14px;height:14px;"></i> Añadir</button>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:var(--space-4)">
+      <div class="kpi-card">
+        <div class="kpi-label">Ingresos</div>
+        <div class="kpi-value balance-positive" id="gastos-ingresos">€0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gastos</div>
+        <div class="kpi-value balance-negative" id="gastos-gastos">€0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Balance Neto</div>
+        <div class="kpi-value" id="gastos-balance">€0</div>
+        <div class="kpi-sub" id="gastos-tasa-ahorro">Tasa ahorro: 0%</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:var(--space-4)">
+      <div class="card">
+        <div class="card-title">Gastos por Categoría</div>
+        <div id="expense-category-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Distribución</div>
+        <div style="height:200px;"><canvas id="chartExpenses"></canvas></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="margin-bottom:var(--space-3)">
+        <div class="section-header" style="margin-bottom:var(--space-3)">
+          <span class="section-title">Movimientos del Mes</span>
+          <div style="display:flex;gap:var(--space-2);align-items:center;flex-wrap:wrap">
+            <span style="font-size:var(--text-xs);color:var(--color-text-faint)">Ordenar:</span>
+            <button class="btn btn-ghost btn-sm" onclick="setTxSort('date')" id="sort-date">Fecha</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTxSort('type')" id="sort-type">Tipo</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTxSort('category')" id="sort-category">Categoría</button>
+            <button class="btn btn-ghost btn-sm" onclick="setTxSort('amount')" id="sort-amount">Importe</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-2);flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="setTxFilter('all')" id="txf-all">Todos</button>
+          <button class="btn btn-ghost btn-sm" onclick="setTxFilter('income')" id="txf-income">💚 Ingresos</button>
+          <button class="btn btn-ghost btn-sm" onclick="setTxFilter('expense')" id="txf-expense">🔴 Gastos</button>
+          <button class="btn btn-ghost btn-sm" onclick="setTxFilter('pendiente')" id="txf-pendiente">⏳ Pendientes</button>
+          <button class="btn btn-ghost btn-sm" onclick="setTxFilter('recurrente')" id="txf-recurrente">⭐ Fijos</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th id="th-date" style="cursor:pointer" onclick="setTxSort('date')">Fecha <span id="th-date-arrow"></span></th>
+            <th>Descripción</th>
+            <th id="th-category" style="cursor:pointer" onclick="setTxSort('category')">Categoría <span id="th-category-arrow"></span></th>
+            <th id="th-type" style="cursor:pointer" onclick="setTxSort('type')">Tipo <span id="th-type-arrow"></span></th>
+            <th>Estado</th>
+            <th class="num" id="th-amount" style="cursor:pointer" onclick="setTxSort('amount')">Importe <span id="th-amount-arrow"></span></th>
+            <th></th>
+          </tr></thead>
+          <tbody id="tx-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- === PAGE: BALANCE === -->
+  <div class="page" id="page-balance">
+    <div class="page-header">
+      <h1 class="page-title">Balance Mensual</h1>
+      <p class="page-subtitle">Evolución de ingresos, gastos y ahorro</p>
+    </div>
+
+    <div class="grid-kpi" style="margin-bottom:var(--space-4)">
+      <div class="kpi-card">
+        <div class="kpi-label">Ingreso Promedio</div>
+        <div class="kpi-value balance-positive" id="bal-avg-income">€0</div>
+        <div class="kpi-sub">últimos 6 meses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Gasto Promedio</div>
+        <div class="kpi-value balance-negative" id="bal-avg-expense">€0</div>
+        <div class="kpi-sub">últimos 6 meses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ahorro Promedio</div>
+        <div class="kpi-value" id="bal-avg-saving">€0</div>
+        <div class="kpi-sub">últimos 6 meses</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Tasa Ahorro</div>
+        <div class="kpi-value" id="bal-saving-rate">0%</div>
+        <div class="kpi-sub">promedio</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="card-title">Ingresos vs Gastos (últimos 6 meses)</div>
+      <div style="height:260px;"><canvas id="chartMonthly"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Ahorro Acumulado (últimos 6 meses)</div>
+      <div style="height:200px;"><canvas id="chartSaving"></canvas></div>
+    </div>
+  </div>
+
+
+  <!-- === PAGE: CREDITOS === -->
+  <div class="page" id="page-creditos">
+    <div class="page-header">
+      <h1 class="page-title">Créditos</h1>
+      <p class="page-subtitle">Control de deudas y préstamos</p>
+    </div>
+
+    <div class="grid-kpi" style="margin-bottom:var(--space-4)" id="creditos-kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Deuda Total</div>
+        <div class="kpi-value balance-negative" id="cred-total-deuda">€0</div>
+        <div class="kpi-sub">pendiente de pago</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Capital Original</div>
+        <div class="kpi-value" id="cred-total-capital">€0</div>
+        <div class="kpi-sub">suma de todos los créditos</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Ya Pagado</div>
+        <div class="kpi-value balance-positive" id="cred-total-pagado">€0</div>
+        <div class="kpi-sub">amortizado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Cuota Mensual</div>
+        <div class="kpi-value balance-negative" id="cred-cuota-total">€0/mes</div>
+        <div class="kpi-sub">compromiso mensual</div>
+      </div>
+    </div>
+
+    <!-- Progress general -->
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div class="section-header">
+        <span class="section-title">Progreso Global de Amortización</span>
+        <span id="cred-pct-label" style="font-size:var(--text-sm);font-weight:700;color:var(--color-primary)">0%</span>
+      </div>
+      <div class="progress-bar" style="height:10px;margin-top:var(--space-2)">
+        <div class="progress-fill" id="cred-progress-fill" style="width:0%;background:var(--color-primary)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:var(--space-2)">
+        <span style="font-size:var(--text-xs);color:var(--color-text-faint)">Pagado</span>
+        <span style="font-size:var(--text-xs);color:var(--color-text-faint)">Pendiente</span>
+      </div>
+    </div>
+
+    <!-- Chart + list -->
+    <div class="grid-2" style="margin-bottom:var(--space-4)">
+      <div class="card">
+        <div class="card-title">Deuda por Crédito</div>
+        <div style="height:220px;"><canvas id="chartCreditos"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Detalle por Crédito</div>
+        <div id="creditos-detail-list"></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title">Mis Créditos</span>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-credito')"><i data-lucide="plus" style="width:14px;height:14px;"></i> Añadir</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Nombre</th><th>Tipo</th><th>Capital</th><th>Pagado</th><th>Pendiente</th><th>Cuota/mes</th><th>TIN %</th><th>Progreso</th><th></th>
+          </tr></thead>
+          <tbody id="creditos-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- === PAGE: COMPRAS DCA === -->
+  <div class="page" id="page-compras">
+    <div class="page-header">
+      <h1 class="page-title">Historial de Compras</h1>
+      <p class="page-subtitle">Registro DCA de BTC y XAUT — precio de equilibrio automático</p>
+    </div>
+
+    <!-- Asset tabs -->
+    <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-5)">
+      <button class="btn btn-primary btn-sm" onclick="setComprasTab('BTC')" id="ctab-BTC" style="min-width:100px">₿ Bitcoin</button>
+      <button class="btn btn-ghost btn-sm" onclick="setComprasTab('XAUT')" id="ctab-XAUT" style="min-width:100px">Au Tether Gold</button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid-kpi" style="margin-bottom:var(--space-4)" id="compras-kpis">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Comprado</div>
+        <div class="kpi-value" id="dca-total-qty">0</div>
+        <div class="kpi-sub" id="dca-total-qty-label">unidades</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Capital Invertido</div>
+        <div class="kpi-value" id="dca-capital">$0</div>
+        <div class="kpi-sub">total gastado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Precio de Equilibrio</div>
+        <div class="kpi-value" id="dca-breakeven" style="color:var(--color-primary)">$0</div>
+        <div class="kpi-sub">precio medio ponderado</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Precio Actual</div>
+        <div class="kpi-value" id="dca-current-price">$0</div>
+        <div class="kpi-delta" id="dca-vs-breakeven">—</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Valor Actual</div>
+        <div class="kpi-value" id="dca-current-value">$0</div>
+        <div class="kpi-sub">al precio live</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">PnL Total</div>
+        <div class="kpi-value" id="dca-pnl">$0</div>
+        <div class="kpi-delta" id="dca-pnl-pct">0%</div>
+      </div>
+    </div>
+
+    <!-- Breakeven bar -->
+    <div class="card" style="margin-bottom:var(--space-4)">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:var(--space-3)">
+        <span class="card-title" style="margin-bottom:0">Distancia al Precio de Equilibrio</span>
+        <span id="dca-breakeven-badge" style="font-size:var(--text-sm);font-weight:700"></span>
+      </div>
+      <div class="progress-bar" style="height:10px">
+        <div class="progress-fill" id="dca-breakeven-bar" style="width:50%;background:var(--color-primary)"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:var(--space-2)">
+        <span style="font-size:var(--text-xs);color:var(--color-text-faint)" id="dca-bar-left">Entrada</span>
+        <span style="font-size:var(--text-xs);color:var(--color-text-faint)" id="dca-bar-right">Actual</span>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="grid-2" style="margin-bottom:var(--space-4)">
+      <div class="card">
+        <div class="card-title">Compras en el Tiempo</div>
+        <div style="height:220px"><canvas id="chartDcaBar"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Precio Medio Acumulado</div>
+        <div style="height:220px"><canvas id="chartDcaLine"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+      <div class="section-header">
+        <span class="section-title" id="compras-table-title">Compras BTC</span>
+        <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-compra')"><i data-lucide="plus" style="width:14px;height:14px;"></i> Registrar compra</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr>
+            <th>Fecha</th><th>Cantidad</th><th>Precio</th><th>Total USD</th><th>Exchange</th><th>Notas</th><th>PnL</th><th></th>
+          </tr></thead>
+          <tbody id="compras-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav" aria-label="Navegación móvil">
+  <button class="bottom-nav-item active" onclick="navigate('portfolio')" id="bnav-portfolio">
+    <i data-lucide="pie-chart"></i>Portfolio
+  </button>
+  <button class="bottom-nav-item" onclick="navigate('positions')" id="bnav-positions">
+    <i data-lucide="layers"></i>Activos
+  </button>
+  <button class="bottom-nav-item" onclick="navigate('bots')" id="bnav-bots">
+    <i data-lucide="bot"></i>Bots
+  </button>
+  <button class="bottom-nav-item" onclick="navigate('gastos')" id="bnav-gastos">
+    <i data-lucide="wallet"></i>Gastos
+  </button>
+  <button class="bottom-nav-item" onclick="navigate('balance')" id="bnav-balance">
+    <i data-lucide="bar-chart-2"></i>Balance
+  </button>
+  <button class="bottom-nav-item" onclick="navigate('creditos')" id="bnav-creditos">
+    <i data-lucide="credit-card"></i>Créditos
+  </button>
+  <button class="bottom-nav-item" onclick="navigate('compras')" id="bnav-compras">
+    <i data-lucide="shopping-cart"></i>DCA
+  </button>
+</nav>
+
+
+<!-- MODAL: EDIT BOT -->
+<div class="modal-overlay" id="modal-edit-bot">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar Grid Bot</span>
+      <button class="btn-icon" onclick="closeModal('modal-edit-bot')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <input type="hidden" id="edit-bot-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Par</label>
+        <input type="text" class="form-input" id="edit-bot-pair" placeholder="BTC/USDT">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="edit-bot-type">
+          <option value="spot">Spot</option>
+          <option value="futures">Futuros</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Capital (USD)</label>
+        <input type="number" class="form-input" id="edit-bot-capital" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">N° de Grillas</label>
+        <input type="number" class="form-input" id="edit-bot-grids">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Precio Mínimo</label>
+        <input type="number" class="form-input" id="edit-bot-min" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precio Máximo</label>
+        <input type="number" class="form-input" id="edit-bot-max" step="any">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">PnL Actual (USD)</label>
+        <input type="number" class="form-input" id="edit-bot-pnl" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Exchange</label>
+        <input type="text" class="form-input" id="edit-bot-exchange" placeholder="Bitget, Binance...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-bot')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditBot()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD COMPRA -->
+<div class="modal-overlay" id="modal-add-compra">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-compra-title">Registrar Compra</span>
+      <button class="btn-icon" onclick="closeModal('modal-add-compra')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Activo</label>
+        <select class="form-select" id="compra-asset">
+          <option value="BTC">Bitcoin (BTC)</option>
+          <option value="XAUT">Tether Gold (XAUT)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-input" id="compra-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cantidad</label>
+        <input type="number" class="form-input" id="compra-qty" placeholder="0.001" step="any" oninput="calcCompraTotal()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precio (USD)</label>
+        <input type="number" class="form-input" id="compra-price" placeholder="0.00" step="any" oninput="calcCompraTotal()">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Total USD <span style="color:var(--color-text-faint);font-weight:400">(calculado automáticamente)</span></label>
+      <input type="number" class="form-input" id="compra-total" placeholder="0.00" step="any" style="font-weight:700;color:var(--color-primary)" oninput="calcCompraFromTotal()">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Exchange</label>
+        <input type="text" class="form-input" id="compra-exchange" placeholder="Bitget, Binance...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas</label>
+        <input type="text" class="form-input" id="compra-notes" placeholder="DCA semanal...">
+      </div>
+    </div>
+    <div class="form-group" style="background:var(--color-primary-dim);border-radius:var(--radius-md);padding:var(--space-3)">
+      <label style="display:flex;align-items:center;gap:var(--space-3);cursor:pointer">
+        <input type="checkbox" id="compra-add-position" checked style="width:16px;height:16px;accent-color:var(--color-primary)">
+        <span style="font-size:var(--text-sm);font-weight:600">Añadir también a Posiciones (recalcula precio de equilibrio)</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-compra')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addCompra()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT COMPRA -->
+<div class="modal-overlay" id="modal-edit-compra">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar Compra</span>
+      <button class="btn-icon" onclick="closeModal('modal-edit-compra')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <input type="hidden" id="edit-compra-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Activo</label>
+        <select class="form-select" id="edit-compra-asset">
+          <option value="BTC">Bitcoin (BTC)</option>
+          <option value="XAUT">Tether Gold (XAUT)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-input" id="edit-compra-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cantidad</label>
+        <input type="number" class="form-input" id="edit-compra-qty" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precio (USD)</label>
+        <input type="number" class="form-input" id="edit-compra-price" step="any">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Exchange</label>
+        <input type="text" class="form-input" id="edit-compra-exchange">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notas</label>
+        <input type="text" class="form-input" id="edit-compra-notes">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-compra')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditCompra()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD CREDITO -->
+<div class="modal-overlay" id="modal-add-credito">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo Crédito</span>
+      <button class="btn-icon" onclick="closeModal('modal-add-credito')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Nombre del crédito</label>
+      <input type="text" class="form-input" id="cred-nombre" placeholder="Préstamo coche, Hipoteca...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="cred-tipo">
+          <option value="Personal">Personal</option>
+          <option value="Hipoteca">Hipoteca</option>
+          <option value="Coche">Coche</option>
+          <option value="Tarjeta">Tarjeta</option>
+          <option value="Estudios">Estudios</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">TIN anual (%)</label>
+        <input type="number" class="form-input" id="cred-tin" placeholder="5.5" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Capital original (€)</label>
+        <input type="number" class="form-input" id="cred-capital" placeholder="10000" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ya pagado (€)</label>
+        <input type="number" class="form-input" id="cred-pagado" placeholder="0" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cuota mensual (€)</label>
+        <input type="number" class="form-input" id="cred-cuota" placeholder="250" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha próximo pago</label>
+        <input type="date" class="form-input" id="cred-proxpago">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Entidad / Banco</label>
+      <input type="text" class="form-input" id="cred-entidad" placeholder="BBVA, Santander...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-credito')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addCredito()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT CREDITO -->
+<div class="modal-overlay" id="modal-edit-credito">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar Crédito</span>
+      <button class="btn-icon" onclick="closeModal('modal-edit-credito')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <input type="hidden" id="edit-cred-id">
+    <div class="form-group">
+      <label class="form-label">Nombre del crédito</label>
+      <input type="text" class="form-input" id="edit-cred-nombre" placeholder="Préstamo coche, Hipoteca...">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="edit-cred-tipo">
+          <option value="Personal">Personal</option>
+          <option value="Hipoteca">Hipoteca</option>
+          <option value="Coche">Coche</option>
+          <option value="Tarjeta">Tarjeta</option>
+          <option value="Estudios">Estudios</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">TIN anual (%)</label>
+        <input type="number" class="form-input" id="edit-cred-tin" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Capital original (€)</label>
+        <input type="number" class="form-input" id="edit-cred-capital" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Ya pagado (€)</label>
+        <input type="number" class="form-input" id="edit-cred-pagado" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cuota mensual (€)</label>
+        <input type="number" class="form-input" id="edit-cred-cuota" step="0.01">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha próximo pago</label>
+        <input type="date" class="form-input" id="edit-cred-proxpago">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Entidad / Banco</label>
+      <input type="text" class="form-input" id="edit-cred-entidad" placeholder="BBVA, Santander...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-credito')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditCredito()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT TRANSACTION -->
+<div class="modal-overlay" id="modal-edit-tx">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar Movimiento</span>
+      <button class="btn-icon" onclick="closeModal('modal-edit-tx')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <input type="hidden" id="edit-tx-id">
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="edit-tx-type" onchange="updateEditCategoryOptions()">
+          <option value="income">Ingreso</option>
+          <option value="expense">Gasto</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-input" id="edit-tx-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <input type="text" class="form-input" id="edit-tx-desc">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Importe (€)</label>
+        <input type="number" class="form-input" id="edit-tx-amount" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Categoría</label>
+        <select class="form-select" id="edit-tx-category"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="edit-tx-estado">
+          <option value="pagado">✅ Pagado</option>
+          <option value="pendiente">⏳ Pendiente</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:var(--space-3)">
+      <input type="checkbox" id="edit-tx-recurrente" style="width:16px;height:16px;cursor:pointer;accent-color:var(--color-primary)">
+      <label for="edit-tx-recurrente" style="font-size:var(--text-sm);cursor:pointer">
+        <span style="font-weight:600">Gasto/Ingreso fijo</span>
+        <span style="color:var(--color-text-faint);font-size:var(--text-xs)"> — se sugerirá al copiar el mes</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-tx')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditTx()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: COPY PREVIOUS MONTH -->
+<div class="modal-overlay" id="modal-copy-month">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-header">
+      <span class="modal-title">Copiar del mes anterior</span>
+      <button class="btn-icon" onclick="closeModal('modal-copy-month')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <p style="font-size:var(--text-sm);color:var(--color-text-muted);margin-bottom:var(--space-4)" id="copy-modal-subtitle">Selecciona los movimientos que quieres copiar al mes actual. Las fechas se ajustarán automáticamente.</p>
+
+    <!-- Filter -->
+    <div style="display:flex;gap:var(--space-2);margin-bottom:var(--space-3);flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="copyFilterAll()" id="copy-filter-all" style="flex:1;min-width:80px">Todos</button>
+      <button class="btn btn-ghost btn-sm" onclick="copyFilterType('expense')" id="copy-filter-expense" style="flex:1;min-width:80px">Solo gastos</button>
+      <button class="btn btn-ghost btn-sm" onclick="copyFilterType('income')" id="copy-filter-income" style="flex:1;min-width:80px">Solo ingresos</button>
+      <button class="btn btn-ghost btn-sm" onclick="copyFilterType('recurrente')" id="copy-filter-recurrente" style="flex:1;min-width:80px">⭐ Solo fijos</button>
+    </div>
+
+    <!-- Select all checkbox -->
+    <div style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-2) var(--space-3);background:var(--color-surface-2);border-radius:var(--radius-md);margin-bottom:var(--space-3)">
+      <input type="checkbox" id="copy-select-all" onchange="toggleSelectAll(this.checked)" style="width:16px;height:16px;cursor:pointer;accent-color:var(--color-primary)">
+      <label for="copy-select-all" style="font-size:var(--text-sm);font-weight:600;cursor:pointer">Seleccionar todos</label>
+      <span id="copy-selected-count" style="margin-left:auto;font-size:var(--text-xs);color:var(--color-text-faint)">0 seleccionados</span>
+    </div>
+
+    <!-- List -->
+    <div id="copy-tx-list" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-1)"></div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-copy-month')">Cancelar</button>
+      <button class="btn btn-primary" onclick="confirmCopy()" id="copy-confirm-btn">Copiar seleccionados</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- MODAL: ADD POSITION -->
+<div class="modal-overlay" id="modal-add-position">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nueva Posición</span>
+      <button class="btn-icon" onclick="closeModal('modal-add-position')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Activo</label>
+      <select class="form-select" id="pos-asset">
+        <option value="BTC">Bitcoin (BTC)</option>
+        <option value="XAUT">Tether Gold (XAUT)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cantidad</label>
+        <input type="number" class="form-input" id="pos-qty" placeholder="0.00" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precio Entrada (USD)</label>
+        <input type="number" class="form-input" id="pos-entry" placeholder="0.00" step="any">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notas (opcional)</label>
+      <input type="text" class="form-input" id="pos-notes" placeholder="Compra DCA, etc.">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-position')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addPosition()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EDIT POSITION -->
+<div class="modal-overlay" id="modal-edit-position">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Editar Posición</span>
+      <button class="btn-icon" onclick="closeModal('modal-edit-position')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <input type="hidden" id="edit-pos-id">
+    <div class="form-group">
+      <label class="form-label">Activo</label>
+      <select class="form-select" id="edit-pos-asset">
+        <option value="BTC">Bitcoin (BTC)</option>
+        <option value="XAUT">Tether Gold (XAUT)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Cantidad</label>
+        <input type="number" class="form-input" id="edit-pos-qty" placeholder="0.00" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precio Entrada (USD)</label>
+        <input type="number" class="form-input" id="edit-pos-entry" placeholder="0.00" step="any">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notas (opcional)</label>
+      <input type="text" class="form-input" id="edit-pos-notes" placeholder="Compra DCA, etc.">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit-position')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditPosition()">Guardar cambios</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD BOT -->
+<div class="modal-overlay" id="modal-add-bot">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo Grid Bot</span>
+      <button class="btn-icon" onclick="closeModal('modal-add-bot')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Par</label>
+        <input type="text" class="form-input" id="bot-pair" placeholder="BTC/USDT">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="bot-type">
+          <option value="spot">Spot</option>
+          <option value="futures">Futuros</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Capital (USD)</label>
+        <input type="number" class="form-input" id="bot-capital" placeholder="1000">
+      </div>
+      <div class="form-group">
+        <label class="form-label">N° de Grillas</label>
+        <input type="number" class="form-input" id="bot-grids" placeholder="20">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Precio Mínimo</label>
+        <input type="number" class="form-input" id="bot-min" placeholder="0.00" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Precio Máximo</label>
+        <input type="number" class="form-input" id="bot-max" placeholder="0.00" step="any">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">PnL Actual (USD)</label>
+        <input type="number" class="form-input" id="bot-pnl" placeholder="0.00" step="any">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Exchange</label>
+        <input type="text" class="form-input" id="bot-exchange" placeholder="Bitget, Binance...">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-bot')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addBot()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: ADD TRANSACTION -->
+<div class="modal-overlay" id="modal-add-tx">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nuevo Movimiento</span>
+      <button class="btn-icon" onclick="closeModal('modal-add-tx')"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo</label>
+        <select class="form-select" id="tx-type" onchange="updateCategoryOptions()">
+          <option value="income">Ingreso</option>
+          <option value="expense">Gasto</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fecha</label>
+        <input type="date" class="form-input" id="tx-date">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Descripción</label>
+        <input type="text" class="form-input" id="tx-desc" placeholder="Salario, Supermercado...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Importe (€)</label>
+        <input type="number" class="form-input" id="tx-amount" placeholder="0.00" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Categoría</label>
+        <select class="form-select" id="tx-category"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Estado</label>
+        <select class="form-select" id="tx-estado">
+          <option value="pagado">✅ Pagado</option>
+          <option value="pendiente">⏳ Pendiente</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:var(--space-3)">
+      <input type="checkbox" id="tx-recurrente" style="width:16px;height:16px;cursor:pointer;accent-color:var(--color-primary)">
+      <label for="tx-recurrente" style="font-size:var(--text-sm);cursor:pointer">
+        <span style="font-weight:600">Fijo / Recurrente</span>
+        <span style="color:var(--color-text-faint);font-size:var(--text-xs)"> — se sugerirá al copiar el mes</span>
+      </label>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-tx')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addTransaction()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let state = {
+  prices: { BTC: null, XAUT: null, btcChange: null, xautChange: null },
+  positions: [],
+  bots: [],
+  transactions: [],
+  creditos: [],
+  compras: [],
+  currentMonth: new Date().getMonth(),
+  currentYear: new Date().getFullYear(),
+};
+
+// ===== PERSISTENCE =====
+const STORAGE_KEY = 'investtrack_v1';
+
+function saveState() {
+  try {
+    const toSave = {
+      positions: state.positions,
+      bots: state.bots,
+      transactions: state.transactions,
+      creditos: state.creditos,
+      compras: state.compras,
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+  } catch(e) { console.warn('No se pudo guardar:', e); }
+}
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.positions) state.positions = parsed.positions;
+      if (parsed.bots) state.bots = parsed.bots;
+      if (parsed.transactions) state.transactions = parsed.transactions;
+      if (parsed.creditos) state.creditos = parsed.creditos;
+      if (parsed.compras) state.compras = parsed.compras;
+      return true; // loaded from storage
+    }
+  } catch(e) { console.warn('No se pudo cargar:', e); }
+  return false;
+}
+
+// Load from in-memory (demo data pre-loaded)
+function initDemoData() {
+  // Demo positions
+  state.positions = [
+    { id: 1, asset: 'BTC', qty: 0.05, entry: 62000, notes: 'DCA acumulado' },
+    { id: 2, asset: 'XAUT', qty: 1.5, entry: 2180, notes: 'Reserva valor' },
+  ];
+  // Demo bots
+  state.bots = [
+    { id: 1, pair: 'BTC/USDT', type: 'spot', capital: 2000, grids: 25, min: 55000, max: 75000, pnl: 142.5, exchange: 'Bitget' },
+    { id: 2, pair: 'ETH/USDT', type: 'spot', capital: 1500, grids: 20, min: 2800, max: 4200, pnl: 89.3, exchange: 'Binance' },
+    { id: 3, pair: 'BTC/USDT', type: 'futures', capital: 1000, grids: 30, min: 58000, max: 70000, pnl: 211.8, exchange: 'Bitget' },
+    { id: 4, pair: 'SOL/USDT', type: 'futures', capital: 500, grids: 15, min: 130, max: 200, pnl: 43.2, exchange: 'BloFin' },
+  ];
+  // Demo creditos
+  state.creditos = [
+    { id: 1, nombre: 'Préstamo Personal', tipo: 'Personal', capital: 8000, pagado: 3200, cuota: 320, tin: 6.5, proxpago: '2026-06-01', entidad: 'BBVA' },
+    { id: 2, nombre: 'Tarjeta Aplazada', tipo: 'Tarjeta', capital: 1500, pagado: 400, cuota: 150, tin: 18.0, proxpago: '2026-05-25', entidad: 'Santander' },
+  ];
+
+  // Demo compras DCA
+  state.compras = [
+    { id: 1001, asset: 'BTC', date: `${y}-02-10`, qty: 0.01, price: 58200, exchange: 'Binance', notes: 'DCA semanal' },
+    { id: 1002, asset: 'BTC', date: `${y}-03-18`, qty: 0.015, price: 61250, exchange: 'Bitget', notes: 'Compra retroceso' },
+    { id: 1003, asset: 'BTC', date: `${y}-04-24`, qty: 0.025, price: 64000, exchange: 'Bitget', notes: 'Añadido principal' },
+    { id: 1004, asset: 'XAUT', date: `${y}-02-22`, qty: 0.5, price: 2195, exchange: 'Binance', notes: 'Cobertura' },
+    { id: 1005, asset: 'XAUT', date: `${y}-04-11`, qty: 1.0, price: 2180, exchange: 'Binance', notes: 'Reserva valor' },
+  ];
+
+  // Demo transactions - May 2026
+  const y = 2026;
+  state.transactions = [
+    { id: 1, type: 'income', date: `${y}-05-01`, desc: 'Salario Moto3', category: 'Salario', amount: 3200, recurrente: true },
+    { id: 2, type: 'income', date: `${y}-05-05`, desc: 'Grid Bot BTC', category: 'Cripto', amount: 142.5 },
+    { id: 3, type: 'expense', date: `${y}-05-03`, desc: 'Mercadona', category: 'Alimentación', amount: 85 },
+    { id: 4, type: 'expense', date: `${y}-05-05`, desc: 'Alquiler Madrid', category: 'Vivienda', amount: 950, recurrente: true },
+    { id: 5, type: 'expense', date: `${y}-05-07`, desc: 'Gasolina moto', category: 'Transporte', amount: 45 },
+    { id: 6, type: 'expense', date: `${y}-05-10`, desc: 'Restaurante', category: 'Ocio', amount: 62 },
+    { id: 7, type: 'expense', date: `${y}-05-12`, desc: 'Mercadona', category: 'Alimentación', amount: 92 },
+    { id: 8, type: 'expense', date: `${y}-05-15`, desc: 'Netflix+Spotify', category: 'Suscripciones', amount: 28, recurrente: true },
+    { id: 9, type: 'expense', date: `${y}-05-18`, desc: 'Farmacia', category: 'Salud', amount: 34 },
+    { id: 10, type: 'expense', date: `${y}-05-20`, desc: 'PLA+ filamento', category: 'Equipamiento', amount: 38 },
+    // April
+    { id: 11, type: 'income', date: `${y}-04-01`, desc: 'Salario Moto3', category: 'Salario', amount: 3200 },
+    { id: 12, type: 'income', date: `${y}-04-05`, desc: 'Grid Bot ETH', category: 'Cripto', amount: 89 },
+    { id: 13, type: 'expense', date: `${y}-04-04`, desc: 'Alquiler', category: 'Vivienda', amount: 950 },
+    { id: 14, type: 'expense', date: `${y}-04-07`, desc: 'Supermercado', category: 'Alimentación', amount: 165 },
+    { id: 15, type: 'expense', date: `${y}-04-10`, desc: 'Salida snowboard', category: 'Ocio', amount: 180 },
+    { id: 16, type: 'expense', date: `${y}-04-15`, desc: 'Transporte', category: 'Transporte', amount: 55 },
+    // March
+    { id: 17, type: 'income', date: `${y}-03-01`, desc: 'Salario Moto3', category: 'Salario', amount: 3200 },
+    { id: 18, type: 'income', date: `${y}-03-10`, desc: 'Grid Bots', category: 'Cripto', amount: 195 },
+    { id: 19, type: 'expense', date: `${y}-03-05`, desc: 'Alquiler', category: 'Vivienda', amount: 950 },
+    { id: 20, type: 'expense', date: `${y}-03-08`, desc: 'Supermercado', category: 'Alimentación', amount: 180 },
+    { id: 21, type: 'expense', date: `${y}-03-15`, desc: 'Ocio', category: 'Ocio', amount: 120 },
+    { id: 22, type: 'expense', date: `${y}-03-20`, desc: 'Varios', category: 'Otros', amount: 90 },
+    // Feb
+    { id: 23, type: 'income', date: `${y}-02-01`, desc: 'Salario', category: 'Salario', amount: 3200 },
+    { id: 24, type: 'expense', date: `${y}-02-05`, desc: 'Alquiler', category: 'Vivienda', amount: 950 },
+    { id: 25, type: 'expense', date: `${y}-02-10`, desc: 'Alimentación', category: 'Alimentación', amount: 190 },
+    { id: 26, type: 'expense', date: `${y}-02-20`, desc: 'Ocio', category: 'Ocio', amount: 95 },
+    // Jan
+    { id: 27, type: 'income', date: `${y}-01-01`, desc: 'Salario', category: 'Salario', amount: 3200 },
+    { id: 28, type: 'expense', date: `${y}-01-05`, desc: 'Alquiler', category: 'Vivienda', amount: 950 },
+    { id: 29, type: 'expense', date: `${y}-01-10`, desc: 'Alimentación', category: 'Alimentación', amount: 175 },
+    { id: 30, type: 'expense', date: `${y}-01-20`, desc: 'Otros', category: 'Otros', amount: 210 },
+  ];
+}
+
+// ===== NAVIGATION =====
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item, .bottom-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  const nav = document.getElementById('nav-' + page);
+  if (nav) nav.classList.add('active');
+  const bnav = document.getElementById('bnav-' + page);
+  if (bnav) bnav.classList.add('active');
+  if (page === 'portfolio') renderPortfolio();
+  if (page === 'positions') renderPositions();
+  if (page === 'bots') renderBots();
+  if (page === 'gastos') renderGastos();
+  if (page === 'balance') renderBalance();
+  if (page === 'creditos') renderCreditos();
+  if (page === 'compras') renderCompras();
+}
+
+// ===== MODALS =====
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if (id === 'modal-add-tx') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('tx-date').value = today;
+    updateCategoryOptions();
+  }
+  if (id === 'modal-add-compra') {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('compra-date').value = today;
+    document.getElementById('compra-asset').value = comprasTab;
+  }
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if (e.target === m) m.classList.remove('open'); });
+});
+
+// ===== CATEGORIES =====
+const INCOME_CATS = ['Salario', 'Freelance', 'Cripto', 'Dividendos', 'Otros ingresos'];
+const EXPENSE_CATS = ['Vivienda', 'Alimentación', 'Transporte', 'Ocio', 'Salud', 'Suscripciones', 'Equipamiento', 'Ropa', 'Educación', 'Otros'];
+const CAT_COLORS = {
+  'Vivienda':'#f0a500','Alimentación':'#4f98a3','Transporte':'#a86fdf','Ocio':'#e04a4a',
+  'Salud':'#5aa832','Suscripciones':'#d4af37','Equipamiento':'#f7931a','Ropa':'#e8729a',
+  'Educación':'#3b8fd4','Otros':'#8a8885', 'Otros ingresos':'#8a8885'
+};
+function updateCategoryOptions() {
+  const type = document.getElementById('tx-type').value;
+  const sel = document.getElementById('tx-category');
+  const cats = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+// ===== PRICE FETCHING =====
+async function fetchPrices() {
+  try {
+    const [btcRes, xautRes] = await Promise.all([
+      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT'),
+      fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=XAUTUSDT'),
+    ]);
+    const btc = await btcRes.json();
+    const xaut = await xautRes.json();
+    state.prices.BTC = parseFloat(btc.lastPrice);
+    state.prices.btcChange = parseFloat(btc.priceChangePercent);
+    state.prices.XAUT = parseFloat(xaut.lastPrice);
+    state.prices.xautChange = parseFloat(xaut.priceChangePercent);
+    const now = new Date();
+    document.getElementById('lastUpdateTime').textContent = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+    updatePriceTicker();
+    return true;
+  } catch(e) {
+    // Fallback prices
+    if (!state.prices.BTC) { state.prices.BTC = 95420; state.prices.btcChange = 2.1; }
+    if (!state.prices.XAUT) { state.prices.XAUT = 3285; state.prices.xautChange = 0.8; }
+    document.getElementById('lastUpdateTime').textContent = 'datos demo';
+    updatePriceTicker();
+    return false;
+  }
+}
+async function refreshPrices() {
+  document.getElementById('lastUpdateTime').textContent = 'actualizando...';
+  await fetchPrices();
+  renderPortfolio();
+  renderPositions();
+}
+
+function updatePriceTicker() {
+  const btcP = state.prices.BTC, btcC = state.prices.btcChange;
+  const xautP = state.prices.XAUT, xautC = state.prices.xautChange;
+  document.getElementById('ticker-btc-price').textContent = fmtUSD(btcP);
+  const btcChEl = document.getElementById('ticker-btc-change');
+  btcChEl.textContent = `${btcC >= 0 ? '▲' : '▼'} ${Math.abs(btcC).toFixed(2)}%`;
+  btcChEl.className = 'price-change ' + (btcC >= 0 ? 'delta-up' : 'delta-down');
+  document.getElementById('ticker-xaut-price').textContent = fmtUSD(xautP);
+  const xautChEl = document.getElementById('ticker-xaut-change');
+  xautChEl.textContent = `${xautC >= 0 ? '▲' : '▼'} ${Math.abs(xautC).toFixed(2)}%`;
+  xautChEl.className = 'price-change ' + (xautC >= 0 ? 'delta-up' : 'delta-down');
+}
+
+// ===== FORMAT HELPERS =====
+function fmtUSD(n, d=2) { return '$' + (n||0).toLocaleString('es-ES', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmtEUR(n, d=2) { return '€' + (n||0).toLocaleString('es-ES', {minimumFractionDigits:d, maximumFractionDigits:d}); }
+function fmtPct(n) { return (n>=0?'+':'') + (n||0).toFixed(2) + '%'; }
+function deltaClass(n) { return n>0?'delta-up':n<0?'delta-down':'delta-flat'; }
+function pnlSign(n) { return n>=0?'+':''; }
+
+// ===== CHARTS CACHE =====
+let charts = {};
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ===== PORTFOLIO =====
+function renderPortfolio() {
+  const btcP = state.prices.BTC || 0, xautP = state.prices.XAUT || 0;
+  // Compute positions value
+  let btcVal = 0, btcCost = 0;
+  let xautVal = 0, xautCost = 0;
+  state.positions.forEach(p => {
+    if (p.asset === 'BTC') { btcVal += p.qty * btcP; btcCost += p.qty * p.entry; }
+    if (p.asset === 'XAUT') { xautVal += p.qty * xautP; xautCost += p.qty * p.entry; }
+  });
+  const botPnl = state.bots.reduce((s, b) => s + b.pnl, 0);
+  const botCap = state.bots.reduce((s, b) => s + b.capital, 0);
+  const totalVal = btcVal + xautVal + botCap + botPnl;
+  const totalCost = btcCost + xautCost + botCap;
+  const totalPnl = totalVal - totalCost;
+  const totalPct = totalCost > 0 ? (totalPnl/totalCost)*100 : 0;
+
+  // KPIs
+  setKPI('kpi-total', fmtUSD(totalVal, 0), fmtPct(totalPct), deltaClass(totalPnl));
+  const btcPnl = btcVal - btcCost, btcPct = btcCost>0?(btcPnl/btcCost)*100:0;
+  setKPI('kpi-btc', fmtUSD(btcVal, 0), fmtPct(btcPct), deltaClass(btcPnl));
+  const xautPnl = xautVal - xautCost, xautPct = xautCost>0?(xautPnl/xautCost)*100:0;
+  setKPI('kpi-gold', fmtUSD(xautVal, 0), fmtPct(xautPct), deltaClass(xautPnl));
+  const botsRoi = botCap > 0 ? (botPnl/botCap)*100 : 0;
+  setKPI('kpi-bots-pnl', fmtUSD(botPnl, 0), fmtPct(botsRoi), deltaClass(botPnl));
+
+  // Donut chart
+  document.getElementById('donut-center-val').textContent = fmtUSD(totalVal, 0);
+  destroyChart('donut');
+  const ctx = document.getElementById('chartDonut').getContext('2d');
+  charts.donut = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['BTC', 'XAUT (Oro)', 'Grid Bots Capital', 'Grid PnL'],
+      datasets: [{ data: [btcVal, xautVal, botCap, botPnl],
+        backgroundColor: ['rgba(247,147,26,0.85)','rgba(212,175,55,0.85)','rgba(79,152,163,0.85)','rgba(168,111,223,0.85)'],
+        borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      cutout: '72%', responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { font: { size: 11 }, color: getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim(), padding: 12, boxWidth: 10, boxHeight: 10 } } }
+    }
+  });
+
+  // Performance bar chart
+  destroyChart('perf');
+  const pctBTC = btcCost > 0 ? btcPct : 0;
+  const pctXAUT = xautCost > 0 ? xautPct : 0;
+  const pctBots = botsRoi;
+  const ctx2 = document.getElementById('chartPerf').getContext('2d');
+  const textMuted = getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim();
+  charts.perf = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: ['BTC', 'XAUT', 'Grid Spot', 'Grid Futuros'],
+      datasets: [{
+        data: [pctBTC, pctXAUT,
+          state.bots.filter(b=>b.type==='spot').reduce((s,b)=>s+b.pnl,0) / (state.bots.filter(b=>b.type==='spot').reduce((s,b)=>s+b.capital,0)||1)*100,
+          state.bots.filter(b=>b.type==='futures').reduce((s,b)=>s+b.pnl,0) / (state.bots.filter(b=>b.type==='futures').reduce((s,b)=>s+b.capital,0)||1)*100
+        ],
+        backgroundColor: ['rgba(247,147,26,0.8)','rgba(212,175,55,0.8)','rgba(79,152,163,0.8)','rgba(168,111,223,0.8)'],
+        borderRadius: 6, borderSkipped: false
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: textMuted, font:{size:11} }, grid: { display: false } },
+        y: { ticks: { color: textMuted, font:{size:11}, callback: v => v.toFixed(1)+'%' }, grid: { color: 'rgba(128,128,128,0.1)' } }
+      }
+    }
+  });
+}
+
+function setKPI(id, val, delta, cls) {
+  document.getElementById(id).textContent = val;
+  const d = document.getElementById(id + '-delta');
+  if (d) { d.textContent = delta; d.className = 'kpi-delta ' + cls; }
+}
+
+// ===== POSITIONS =====
+function renderPositions() {
+  const tbody = document.getElementById('positions-table-body');
+  const btcP = state.prices.BTC || 0, xautP = state.prices.XAUT || 0;
+  if (!state.positions.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--color-text-faint);padding:var(--space-8)">Sin posiciones. Añade tu primera posición.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.positions.map(p => {
+    const curP = p.asset === 'BTC' ? btcP : xautP;
+    const val = p.qty * curP;
+    const cost = p.qty * p.entry;
+    const pnl = val - cost;
+    const pct = cost > 0 ? (pnl/cost)*100 : 0;
+    const assetClass = p.asset === 'BTC' ? 'asset-btc' : 'asset-gold';
+    return `<tr>
+      <td><span class="${assetClass}" style="font-weight:700">${p.asset}</span><br><span style="font-size:var(--text-xs);color:var(--color-text-faint)">${p.notes||''}</span></td>
+      <td class="num">${p.qty}</td>
+      <td class="num">${fmtUSD(p.entry)}</td>
+      <td class="num">${fmtUSD(curP)}</td>
+      <td class="num" style="font-weight:700">${fmtUSD(val,0)}</td>
+      <td class="num ${pnl>=0?'balance-positive':'balance-negative'}">${pnl>=0?'+':''}${fmtUSD(pnl,0)}</td>
+      <td class="num ${pnl>=0?'balance-positive':'balance-negative'}">${fmtPct(pct)}</td>
+      <td style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-ghost btn-sm" onclick="openEditPosition(${p.id})" title="Editar"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deletePosition(${p.id})" title="Eliminar"><i data-lucide="trash-2" style="width:12px;height:12px;"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function addPosition() {
+  const asset = document.getElementById('pos-asset').value;
+  const qty = parseFloat(document.getElementById('pos-qty').value);
+  const entry = parseFloat(document.getElementById('pos-entry').value);
+  const notes = document.getElementById('pos-notes').value;
+  if (!qty || !entry) { showToast('error', 'Completa todos los campos'); return; }
+  const id = Date.now();
+  state.positions.push({ id, asset, qty, entry, notes });
+  saveState();
+  closeModal('modal-add-position');
+  document.getElementById('pos-qty').value = '';
+  document.getElementById('pos-entry').value = '';
+  document.getElementById('pos-notes').value = '';
+  renderPositions();
+  showToast('success', 'Posición añadida');
+}
+
+function openEditPosition(id) {
+  const p = state.positions.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById('edit-pos-id').value = id;
+  document.getElementById('edit-pos-asset').value = p.asset;
+  document.getElementById('edit-pos-qty').value = p.qty;
+  document.getElementById('edit-pos-entry').value = p.entry;
+  document.getElementById('edit-pos-notes').value = p.notes || '';
+  openModal('modal-edit-position');
+}
+
+function saveEditPosition() {
+  const id = parseInt(document.getElementById('edit-pos-id').value);
+  const asset = document.getElementById('edit-pos-asset').value;
+  const qty = parseFloat(document.getElementById('edit-pos-qty').value);
+  const entry = parseFloat(document.getElementById('edit-pos-entry').value);
+  const notes = document.getElementById('edit-pos-notes').value;
+  if (!qty || !entry) { showToast('error', 'Completa todos los campos'); return; }
+  const idx = state.positions.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  state.positions[idx] = { id, asset, qty, entry, notes };
+  saveState();
+  closeModal('modal-edit-position');
+  renderPositions();
+  showToast('success', 'Posición actualizada');
+}
+
+function deletePosition(id) {
+  state.positions = state.positions.filter(p => p.id !== id);
+  saveState();
+  renderPositions();
+  showToast('success', 'Posición eliminada');
+}
+
+// ===== BOTS =====
+function renderBots() {
+  const totalCap = state.bots.reduce((s,b)=>s+b.capital, 0);
+  const totalPnl = state.bots.reduce((s,b)=>s+b.pnl, 0);
+  const roi = totalCap > 0 ? (totalPnl/totalCap)*100 : 0;
+  document.getElementById('bots-count').textContent = state.bots.length;
+  document.getElementById('bots-capital').textContent = fmtUSD(totalCap, 0);
+  document.getElementById('bots-pnl').textContent = fmtUSD(totalPnl, 2);
+  document.getElementById('bots-roi').textContent = fmtPct(roi);
+
+  const tbody = document.getElementById('bots-table-body');
+  if (!state.bots.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--color-text-faint);padding:var(--space-8)">Sin bots. Añade tu primer grid bot.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = state.bots.map(b => {
+    const roi = b.capital > 0 ? (b.pnl/b.capital)*100 : 0;
+    return `<tr>
+      <td style="font-weight:700">${b.pair}</td>
+      <td><span class="badge badge-${b.type}">${b.type==='spot'?'Spot':'Futuros'}</span></td>
+      <td class="num">${fmtUSD(b.capital,0)}</td>
+      <td class="num" style="font-size:var(--text-xs)">${fmtUSD(b.min,0)} – ${fmtUSD(b.max,0)}</td>
+      <td class="num">${b.grids}</td>
+      <td class="num ${b.pnl>=0?'balance-positive':'balance-negative'}" style="font-weight:700">${b.pnl>=0?'+':''}${fmtUSD(b.pnl,2)}</td>
+      <td class="num ${b.pnl>=0?'balance-positive':'balance-negative'}">${fmtPct(roi)}</td>
+      <td><span style="font-size:var(--text-xs);color:var(--color-text-muted)">${b.exchange}</span></td>
+      <td style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-ghost btn-sm" onclick="openEditBot(${b.id})" title="Editar"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteBot(${b.id})" title="Eliminar"><i data-lucide="trash-2" style="width:12px;height:12px;"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function addBot() {
+  const pair = document.getElementById('bot-pair').value.trim().toUpperCase();
+  const type = document.getElementById('bot-type').value;
+  const capital = parseFloat(document.getElementById('bot-capital').value);
+  const grids = parseInt(document.getElementById('bot-grids').value);
+  const min = parseFloat(document.getElementById('bot-min').value);
+  const max = parseFloat(document.getElementById('bot-max').value);
+  const pnl = parseFloat(document.getElementById('bot-pnl').value) || 0;
+  const exchange = document.getElementById('bot-exchange').value.trim();
+  if (!pair || !capital || !grids) { showToast('error', 'Completa los campos obligatorios'); return; }
+  state.bots.push({ id: Date.now(), pair, type, capital, grids, min: min||0, max: max||0, pnl, exchange });
+  saveState();
+  closeModal('modal-add-bot');
+  ['bot-pair','bot-capital','bot-grids','bot-min','bot-max','bot-pnl','bot-exchange'].forEach(id => document.getElementById(id).value = '');
+  renderBots();
+  showToast('success', 'Bot añadido');
+}
+
+function openEditBot(id) {
+  const b = state.bots.find(x => x.id === id);
+  if (!b) return;
+  document.getElementById('edit-bot-id').value = id;
+  document.getElementById('edit-bot-pair').value = b.pair;
+  document.getElementById('edit-bot-type').value = b.type;
+  document.getElementById('edit-bot-capital').value = b.capital;
+  document.getElementById('edit-bot-grids').value = b.grids;
+  document.getElementById('edit-bot-min').value = b.min;
+  document.getElementById('edit-bot-max').value = b.max;
+  document.getElementById('edit-bot-pnl').value = b.pnl;
+  document.getElementById('edit-bot-exchange').value = b.exchange || '';
+  openModal('modal-edit-bot');
+}
+
+function saveEditBot() {
+  const id = parseInt(document.getElementById('edit-bot-id').value);
+  const pair = document.getElementById('edit-bot-pair').value.trim().toUpperCase();
+  const type = document.getElementById('edit-bot-type').value;
+  const capital = parseFloat(document.getElementById('edit-bot-capital').value);
+  const grids = parseInt(document.getElementById('edit-bot-grids').value);
+  const min = parseFloat(document.getElementById('edit-bot-min').value) || 0;
+  const max = parseFloat(document.getElementById('edit-bot-max').value) || 0;
+  const pnl = parseFloat(document.getElementById('edit-bot-pnl').value) || 0;
+  const exchange = document.getElementById('edit-bot-exchange').value.trim();
+  if (!pair || !capital || !grids) { showToast('error', 'Completa los campos obligatorios'); return; }
+  const idx = state.bots.findIndex(b => b.id === id);
+  if (idx === -1) return;
+  state.bots[idx] = { id, pair, type, capital, grids, min, max, pnl, exchange };
+  saveState();
+  closeModal('modal-edit-bot');
+  renderBots();
+  showToast('success', 'Bot actualizado');
+}
+
+function deleteBot(id) {
+  state.bots = state.bots.filter(b => b.id !== id);
+  saveState();
+  renderBots();
+  showToast('success', 'Bot eliminado');
+}
+
+// ===== GASTOS =====
+const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function changeMonth(d) {
+  state.currentMonth += d;
+  if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear++; }
+  if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear--; }
+  renderGastos();
+}
+
+function getMonthTxs(m, y) {
+  return state.transactions.filter(t => {
+    const d = new Date(t.date);
+    return d.getMonth() === m && d.getFullYear() === y;
+  });
+}
+
+function renderGastos() {
+  const m = state.currentMonth, y = state.currentYear;
+  document.getElementById('month-display').textContent = `${MONTH_NAMES[m]} ${y}`;
+  const txs = getMonthTxs(m, y);
+  const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+  const expenses = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+  const balance = income - expenses;
+  const savingRate = income > 0 ? (balance/income)*100 : 0;
+
+  document.getElementById('gastos-ingresos').textContent = fmtEUR(income, 0);
+  document.getElementById('gastos-gastos').textContent = fmtEUR(expenses, 0);
+  const balEl = document.getElementById('gastos-balance');
+  balEl.textContent = fmtEUR(balance, 0);
+  balEl.className = 'kpi-value ' + (balance >= 0 ? 'balance-positive' : 'balance-negative');
+  document.getElementById('gastos-tasa-ahorro').textContent = `Tasa ahorro: ${savingRate.toFixed(1)}%`;
+
+  // Category breakdown
+  const cats = {};
+  txs.filter(t=>t.type==='expense').forEach(t => { cats[t.category] = (cats[t.category]||0) + t.amount; });
+  const sorted = Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  const maxAmt = sorted[0]?.[1] || 1;
+  document.getElementById('expense-category-list').innerHTML = sorted.map(([cat, amt]) => {
+    const pct = (amt/maxAmt)*100;
+    const color = CAT_COLORS[cat] || '#8a8885';
+    return `<div class="expense-row">
+      <div class="expense-dot" style="background:${color}"></div>
+      <span class="expense-name">${cat}</span>
+      <div class="expense-bar"><div class="expense-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      <span class="expense-amount" style="color:${color}">${fmtEUR(amt,0)}</span>
+    </div>`;
+  }).join('') || '<p style="color:var(--color-text-faint);font-size:var(--text-sm);padding:var(--space-4)">Sin gastos este mes</p>';
+
+  // Expense donut
+  destroyChart('expenses');
+  if (sorted.length > 0) {
+    const ctx = document.getElementById('chartExpenses').getContext('2d');
+    charts.expenses = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: sorted.map(([c])=>c),
+        datasets: [{ data: sorted.map(([,v])=>v), backgroundColor: sorted.map(([c])=>CAT_COLORS[c]||'#8a8885'), borderWidth: 0 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { font:{size:10}, color: getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim(), boxWidth:8, boxHeight:8, padding:8 } } } }
+    });
+  }
+
+  // Transactions table
+  const tbody = document.getElementById('tx-table-body');
+  let filtered_txs = txs;
+  if (txFilterType === 'income') filtered_txs = txs.filter(t => t.type === 'income');
+  else if (txFilterType === 'expense') filtered_txs = txs.filter(t => t.type === 'expense');
+  else if (txFilterType === 'pendiente') filtered_txs = txs.filter(t => t.estado === 'pendiente');
+  else if (txFilterType === 'recurrente') filtered_txs = txs.filter(t => t.recurrente);
+  const sorted_txs = [...filtered_txs].sort((a, b) => {
+    let va, vb;
+    if (txSortField === 'date') { va = new Date(a.date); vb = new Date(b.date); }
+    else if (txSortField === 'amount') { va = a.amount; vb = b.amount; }
+    else if (txSortField === 'type') { va = a.type; vb = b.type; }
+    else if (txSortField === 'category') { va = a.category; vb = b.category; }
+    else { va = a[txSortField]; vb = b[txSortField]; }
+    if (va < vb) return txSortAsc ? -1 : 1;
+    if (va > vb) return txSortAsc ? 1 : -1;
+    return 0;
+  });
+  updateSortButtons();
+  updateFilterButtons();
+  tbody.innerHTML = sorted_txs.map(t => {
+    const d = new Date(t.date + 'T00:00:00');
+    const dayStr = d.getDate().toString().padStart(2,'0') + '/' + (d.getMonth()+1).toString().padStart(2,'0');
+    return `<tr>
+      <td style="color:var(--color-text-faint);font-size:var(--text-xs)">${dayStr}</td>
+      <td>${t.desc}${t.recurrente ? ' <span title=\'Fijo\' style=\'color:var(--color-primary);font-size:var(--text-xs)\'>⭐</span>' : ''}</td>
+      <td><span class="badge ${t.type==='income'?'badge-income':'badge-expense'}">${t.category}</span></td>
+      <td><span class="badge ${t.type==='income'?'badge-income':'badge-expense'}">${t.type==='income'?'Ingreso':'Gasto'}</span></td>
+      <td><span style="font-size:var(--text-xs)">${t.estado==='pendiente'?'⏳ Pendiente':'✅ Pagado'}</span></td>
+      <td class="num ${t.type==='income'?'balance-positive':'balance-negative'}" style="font-weight:700">${t.type==='income'?'+':'-'}${fmtEUR(t.amount,2)}</td>
+      <td style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-ghost btn-sm" onclick="openEditTx(${t.id})" title="Editar"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTx(${t.id})" title="Eliminar"><i data-lucide="trash-2" style="width:12px;height:12px;"></i></button>
+      </td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--color-text-faint);padding:var(--space-8)">Sin movimientos este mes</td></tr>';
+  lucide.createIcons();
+}
+
+function addTransaction() {
+  const type = document.getElementById('tx-type').value;
+  const date = document.getElementById('tx-date').value;
+  const desc = document.getElementById('tx-desc').value.trim();
+  const amount = parseFloat(document.getElementById('tx-amount').value);
+  const category = document.getElementById('tx-category').value;
+  if (!date || !desc || !amount) { showToast('error', 'Completa todos los campos'); return; }
+  const recEl = document.getElementById('tx-recurrente');
+  const estEl = document.getElementById('tx-estado');
+  const recurrente = recEl ? recEl.checked : false;
+  const estado = estEl ? estEl.value : 'pagado';
+  state.transactions.push({ id: Date.now(), type, date, desc, category, amount, recurrente, estado });
+  saveState();
+  closeModal('modal-add-tx');
+  ['tx-desc','tx-amount'].forEach(id => document.getElementById(id).value = '');
+  if (recEl) recEl.checked = false;
+  if (estEl) estEl.value = 'pagado';
+  renderGastos();
+  showToast('success', 'Movimiento añadido');
+}
+
+function updateEditCategoryOptions() {
+  const type = document.getElementById('edit-tx-type').value;
+  const sel = document.getElementById('edit-tx-category');
+  const cats = type === 'income' ? INCOME_CATS : EXPENSE_CATS;
+  sel.innerHTML = cats.map(c => `<option value="${c}">${c}</option>`).join('');
+}
+
+function openEditTx(id) {
+  const t = state.transactions.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('edit-tx-id').value = id;
+  document.getElementById('edit-tx-type').value = t.type;
+  document.getElementById('edit-tx-date').value = t.date;
+  document.getElementById('edit-tx-desc').value = t.desc;
+  document.getElementById('edit-tx-amount').value = t.amount;
+  updateEditCategoryOptions();
+  document.getElementById('edit-tx-category').value = t.category;
+  const rEl = document.getElementById('edit-tx-recurrente'); if(rEl) rEl.checked = t.recurrente || false;
+  const sEl = document.getElementById('edit-tx-estado'); if(sEl) sEl.value = t.estado || 'pagado';
+  openModal('modal-edit-tx');
+}
+
+function saveEditTx() {
+  const id = parseInt(document.getElementById('edit-tx-id').value);
+  const type = document.getElementById('edit-tx-type').value;
+  const date = document.getElementById('edit-tx-date').value;
+  const desc = document.getElementById('edit-tx-desc').value.trim();
+  const amount = parseFloat(document.getElementById('edit-tx-amount').value);
+  const category = document.getElementById('edit-tx-category').value;
+  const recEditEl = document.getElementById('edit-tx-recurrente');
+  const estEditEl = document.getElementById('edit-tx-estado');
+  const recurrente = recEditEl ? recEditEl.checked : false;
+  const estado = estEditEl ? estEditEl.value : 'pagado';
+  if (!date || !desc || !amount) { showToast('error', 'Completa todos los campos'); return; }
+  const idx = state.transactions.findIndex(t => t.id === id);
+  if (idx === -1) return;
+  state.transactions[idx] = { id, type, date, desc, amount, category, recurrente, estado };
+  saveState();
+  closeModal('modal-edit-tx');
+  renderGastos();
+  showToast('success', 'Movimiento actualizado');
+}
+
+function deleteTx(id) {
+  state.transactions = state.transactions.filter(t => t.id !== id);
+  saveState();
+  renderGastos();
+  showToast('success', 'Movimiento eliminado');
+}
+
+// ===== BALANCE =====
+function renderBalance() {
+  const months = [];
+  const now = new Date();
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({ m: d.getMonth(), y: d.getFullYear(), label: MONTH_NAMES[d.getMonth()].slice(0,3) });
+  }
+  const data = months.map(({m,y}) => {
+    const txs = getMonthTxs(m, y);
+    const income = txs.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+    const expense = txs.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+    return { label: months.find(x=>x.m===m).label, income, expense, saving: income - expense };
+  });
+
+  const avgIncome = data.reduce((s,d)=>s+d.income,0)/6;
+  const avgExpense = data.reduce((s,d)=>s+d.expense,0)/6;
+  const avgSaving = data.reduce((s,d)=>s+d.saving,0)/6;
+  const savingRate = avgIncome > 0 ? (avgSaving/avgIncome)*100 : 0;
+
+  document.getElementById('bal-avg-income').textContent = fmtEUR(avgIncome, 0);
+  document.getElementById('bal-avg-expense').textContent = fmtEUR(avgExpense, 0);
+  document.getElementById('bal-avg-saving').textContent = fmtEUR(avgSaving, 0);
+  const srEl = document.getElementById('bal-saving-rate');
+  srEl.textContent = fmtPct(savingRate);
+  srEl.className = 'kpi-value ' + (savingRate >= 0 ? 'balance-positive' : 'balance-negative');
+
+  const labels = data.map(d => d.label);
+  const textMuted = getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim();
+
+  destroyChart('monthly');
+  const ctx = document.getElementById('chartMonthly').getContext('2d');
+  charts.monthly = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Ingresos', data: data.map(d=>d.income), backgroundColor: 'rgba(90,168,50,0.75)', borderRadius: 6, borderSkipped: false },
+        { label: 'Gastos', data: data.map(d=>d.expense), backgroundColor: 'rgba(224,74,74,0.75)', borderRadius: 6, borderSkipped: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { labels: { color: textMuted, font:{size:11} } } },
+      scales: {
+        x: { ticks: { color: textMuted, font:{size:11} }, grid: { display:false } },
+        y: { ticks: { color: textMuted, font:{size:11}, callback: v => '€'+v.toLocaleString('es-ES') }, grid: { color: 'rgba(128,128,128,0.1)' } }
+      }
+    }
+  });
+
+  destroyChart('saving');
+  const ctx2 = document.getElementById('chartSaving').getContext('2d');
+  charts.saving = new Chart(ctx2, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Ahorro',
+        data: data.map(d=>d.saving),
+        borderColor: 'rgba(240,165,0,1)',
+        backgroundColor: 'rgba(240,165,0,0.1)',
+        fill: true, tension: 0.4, pointRadius: 5, pointHoverRadius: 7,
+        pointBackgroundColor: 'rgba(240,165,0,1)'
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { color: textMuted, font:{size:11} }, grid: { display:false } },
+        y: { ticks: { color: textMuted, font:{size:11}, callback: v => '€'+v.toLocaleString('es-ES') }, grid: { color: 'rgba(128,128,128,0.1)' } }
+      }
+    }
+  });
+}
+
+// ===== TOAST =====
+function showToast(type, msg) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  const icon = type === 'success' ? '✓' : '✕';
+  toast.innerHTML = `<span style="font-weight:700">${icon}</span> ${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateX(20px)'; toast.style.transition = '0.3s ease'; setTimeout(() => toast.remove(), 300); }, 2500);
+}
+
+// ===== THEME TOGGLE =====
+(function(){
+  const t = document.querySelector('[data-theme-toggle]');
+  const r = document.documentElement;
+  let d = r.getAttribute('data-theme') || 'dark';
+  r.setAttribute('data-theme', d);
+  function updateIcon() {
+    t.innerHTML = d === 'dark'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  updateIcon();
+  t && t.addEventListener('click', () => {
+    d = d === 'dark' ? 'light' : 'dark';
+    r.setAttribute('data-theme', d);
+    updateIcon();
+    // Re-render current page for chart colors
+    setTimeout(() => {
+      const active = document.querySelector('.page.active');
+      if (active) {
+        const id = active.id.replace('page-','');
+        if (id === 'portfolio') renderPortfolio();
+        if (id === 'balance') renderBalance();
+        if (id === 'gastos') renderGastos();
+      }
+    }, 50);
+  });
+})();
+
+
+// ===== CREDITOS =====
+const CRED_COLORS = {
+  'Personal':'#4f98a3','Hipoteca':'#f0a500','Coche':'#a86fdf',
+  'Tarjeta':'#e04a4a','Estudios':'#5aa832','Otro':'#8a8885'
+};
+
+function renderCreditos() {
+  const creds = state.creditos;
+  const totalCapital = creds.reduce((s,c)=>s+c.capital, 0);
+  const totalPagado = creds.reduce((s,c)=>s+c.pagado, 0);
+  const totalDeuda = totalCapital - totalPagado;
+  const totalCuota = creds.reduce((s,c)=>s+c.cuota, 0);
+  const pct = totalCapital > 0 ? (totalPagado/totalCapital)*100 : 0;
+
+  document.getElementById('cred-total-deuda').textContent = fmtEUR(totalDeuda, 0);
+  document.getElementById('cred-total-capital').textContent = fmtEUR(totalCapital, 0);
+  document.getElementById('cred-total-pagado').textContent = fmtEUR(totalPagado, 0);
+  document.getElementById('cred-cuota-total').textContent = fmtEUR(totalCuota, 0) + '/mes';
+  document.getElementById('cred-pct-label').textContent = pct.toFixed(1) + '%';
+  document.getElementById('cred-progress-fill').style.width = pct + '%';
+
+  // Detail list
+  document.getElementById('creditos-detail-list').innerHTML = creds.map(c => {
+    const pendiente = c.capital - c.pagado;
+    const pctC = c.capital > 0 ? (c.pagado/c.capital)*100 : 0;
+    const color = CRED_COLORS[c.tipo] || '#8a8885';
+    const mesesLeft = c.cuota > 0 ? Math.ceil(pendiente / c.cuota) : '—';
+    return `<div class="expense-row">
+      <div class="expense-dot" style="background:${color}"></div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:var(--text-sm);font-weight:600">${c.nombre}</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-faint)">${c.entidad||c.tipo} · ~${mesesLeft} meses restantes</div>
+        <div class="progress-bar" style="margin-top:4px"><div class="progress-fill" style="width:${pctC}%;background:${color}"></div></div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div style="font-size:var(--text-sm);font-weight:700;color:var(--color-error)">${fmtEUR(pendiente,0)}</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-faint)">${pctC.toFixed(0)}% pagado</div>
+      </div>
+    </div>`;
+  }).join('') || '<p style="color:var(--color-text-faint);font-size:var(--text-sm);padding:var(--space-4)">Sin créditos registrados</p>';
+
+  // Donut chart
+  destroyChart('creditos');
+  if (creds.length > 0) {
+    const ctx = document.getElementById('chartCreditos').getContext('2d');
+    const pendientes = creds.map(c => c.capital - c.pagado);
+    charts.creditos = new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: creds.map(c => c.nombre),
+        datasets: [{ data: pendientes, backgroundColor: creds.map(c => CRED_COLORS[c.tipo]||'#8a8885'), borderWidth: 0 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom', labels: { font:{size:10}, color: getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim(), boxWidth:8, boxHeight:8, padding:8 } } }
+      }
+    });
+  }
+
+  // Table
+  const tbody = document.getElementById('creditos-table-body');
+  if (!creds.length) {
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--color-text-faint);padding:var(--space-8)">Sin créditos. Añade tu primer crédito.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = creds.map(c => {
+    const pendiente = c.capital - c.pagado;
+    const pctC = c.capital > 0 ? (c.pagado/c.capital)*100 : 0;
+    const color = CRED_COLORS[c.tipo] || '#8a8885';
+    const prox = c.proxpago ? new Date(c.proxpago + 'T00:00:00').toLocaleDateString('es-ES',{day:'2-digit',month:'2-digit'}) : '—';
+    return `<tr>
+      <td>
+        <div style="font-weight:700">${c.nombre}</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-faint)">${c.entidad||''} · próx. ${prox}</div>
+      </td>
+      <td><span class="badge" style="background:${color}22;color:${color}">${c.tipo}</span></td>
+      <td class="num">${fmtEUR(c.capital,0)}</td>
+      <td class="num balance-positive">${fmtEUR(c.pagado,0)}</td>
+      <td class="num balance-negative" style="font-weight:700">${fmtEUR(pendiente,0)}</td>
+      <td class="num">${fmtEUR(c.cuota,0)}</td>
+      <td class="num">${c.tin}%</td>
+      <td style="min-width:80px">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pctC}%;background:${color}"></div></div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-faint);margin-top:2px">${pctC.toFixed(0)}%</div>
+      </td>
+      <td style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-ghost btn-sm" onclick="openEditCredito(${c.id})" title="Editar"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCredito(${c.id})" title="Eliminar"><i data-lucide="trash-2" style="width:12px;height:12px;"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function addCredito() {
+  const nombre = document.getElementById('cred-nombre').value.trim();
+  const tipo = document.getElementById('cred-tipo').value;
+  const tin = parseFloat(document.getElementById('cred-tin').value) || 0;
+  const capital = parseFloat(document.getElementById('cred-capital').value);
+  const pagado = parseFloat(document.getElementById('cred-pagado').value) || 0;
+  const cuota = parseFloat(document.getElementById('cred-cuota').value) || 0;
+  const proxpago = document.getElementById('cred-proxpago').value;
+  const entidad = document.getElementById('cred-entidad').value.trim();
+  if (!nombre || !capital) { showToast('error', 'Nombre y capital son obligatorios'); return; }
+  state.creditos.push({ id: Date.now(), nombre, tipo, tin, capital, pagado, cuota, proxpago, entidad });
+  saveState();
+  closeModal('modal-add-credito');
+  ['cred-nombre','cred-tin','cred-capital','cred-pagado','cred-cuota','cred-proxpago','cred-entidad'].forEach(id => document.getElementById(id).value = '');
+  renderCreditos();
+  showToast('success', 'Crédito añadido');
+}
+
+function openEditCredito(id) {
+  const c = state.creditos.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('edit-cred-id').value = id;
+  document.getElementById('edit-cred-nombre').value = c.nombre;
+  document.getElementById('edit-cred-tipo').value = c.tipo;
+  document.getElementById('edit-cred-tin').value = c.tin;
+  document.getElementById('edit-cred-capital').value = c.capital;
+  document.getElementById('edit-cred-pagado').value = c.pagado;
+  document.getElementById('edit-cred-cuota').value = c.cuota;
+  document.getElementById('edit-cred-proxpago').value = c.proxpago || '';
+  document.getElementById('edit-cred-entidad').value = c.entidad || '';
+  openModal('modal-edit-credito');
+}
+
+function saveEditCredito() {
+  const id = parseInt(document.getElementById('edit-cred-id').value);
+  const nombre = document.getElementById('edit-cred-nombre').value.trim();
+  const tipo = document.getElementById('edit-cred-tipo').value;
+  const tin = parseFloat(document.getElementById('edit-cred-tin').value) || 0;
+  const capital = parseFloat(document.getElementById('edit-cred-capital').value);
+  const pagado = parseFloat(document.getElementById('edit-cred-pagado').value) || 0;
+  const cuota = parseFloat(document.getElementById('edit-cred-cuota').value) || 0;
+  const proxpago = document.getElementById('edit-cred-proxpago').value;
+  const entidad = document.getElementById('edit-cred-entidad').value.trim();
+  if (!nombre || !capital) { showToast('error', 'Nombre y capital son obligatorios'); return; }
+  const idx = state.creditos.findIndex(c => c.id === id);
+  if (idx === -1) return;
+  state.creditos[idx] = { id, nombre, tipo, tin, capital, pagado, cuota, proxpago, entidad };
+  saveState();
+  closeModal('modal-edit-credito');
+  renderCreditos();
+  showToast('success', 'Crédito actualizado');
+}
+
+function deleteCredito(id) {
+  state.creditos = state.creditos.filter(c => c.id !== id);
+  saveState();
+  renderCreditos();
+  showToast('success', 'Crédito eliminado');
+}
+
+// ===== TRANSACTION SORT =====
+function setTxFilter(f) {
+  txFilterType = f;
+  renderGastos();
+}
+
+function updateFilterButtons() {
+  ['all','income','expense','pendiente','recurrente'].forEach(f => {
+    const btn = document.getElementById('txf-' + f);
+    if (btn) btn.className = 'btn btn-sm ' + (txFilterType === f ? 'btn-primary' : 'btn-ghost');
+  });
+}
+
+function setTxSort(field) {
+  if (txSortField === field) {
+    txSortAsc = !txSortAsc;
+  } else {
+    txSortField = field;
+    txSortAsc = field !== 'date'; // date defaults desc (newest first), others asc
+  }
+  renderGastos();
+}
+
+function updateSortButtons() {
+  ['date','type','category','amount'].forEach(f => {
+    const btn = document.getElementById('sort-' + f);
+    const arrow = document.getElementById('th-' + f + '-arrow');
+    if (!btn) return;
+    const isActive = txSortField === f;
+    btn.className = 'btn btn-sm ' + (isActive ? 'btn-primary' : 'btn-ghost');
+    if (arrow) arrow.textContent = isActive ? (txSortAsc ? ' ↑' : ' ↓') : '';
+  });
+}
+
+// ===== COPY PREVIOUS MONTH =====
+let copyFilter = 'all';
+let prevMonthTxs = [];
+let txSortField = 'date';
+let txSortAsc = false;
+let txFilterType = 'all';
+
+function openCopyModal() {
+  const m = state.currentMonth, y = state.currentYear;
+  // Calculate previous month
+  let pm = m - 1, py = y;
+  if (pm < 0) { pm = 11; py--; }
+  const prevTxs = getMonthTxs(pm, py);
+  if (!prevTxs.length) {
+    showToast('error', `Sin movimientos en ${MONTH_NAMES[pm]} ${py}`);
+    return;
+  }
+  prevMonthTxs = prevTxs;
+  copyFilter = 'all';
+  document.getElementById('copy-modal-subtitle').textContent =
+    `Movimientos de ${MONTH_NAMES[pm]} ${py} → copiando a ${MONTH_NAMES[m]} ${y}`;
+  renderCopyList();
+  openModal('modal-copy-month');
+}
+
+function copyFilterAll() {
+  copyFilter = 'all';
+  renderCopyList();
+}
+function copyFilterType(type) {
+  copyFilter = type;
+  renderCopyList();
+}
+
+
+function renderCopyList() {
+  let filtered;
+  if (copyFilter === 'all') filtered = prevMonthTxs;
+  else if (copyFilter === 'recurrente') filtered = prevMonthTxs.filter(t => t.recurrente);
+  else filtered = prevMonthTxs.filter(t => t.type === copyFilter);
+  const list = document.getElementById('copy-tx-list');
+
+  // Update filter button styles
+  ['all','expense','income','recurrente'].forEach(f => {
+    const btn = document.getElementById('copy-filter-' + f);
+    if (btn) btn.className = 'btn btn-sm ' + (copyFilter === f ? 'btn-primary' : 'btn-ghost');
+  });
+
+  list.innerHTML = filtered.map(t => {
+    const color = t.type === 'income' ? 'var(--color-success)' : 'var(--color-error)';
+    const sign = t.type === 'income' ? '+' : '-';
+    return `<label style="display:flex;align-items:center;gap:var(--space-3);padding:var(--space-3);border-radius:var(--radius-md);cursor:pointer;border:1px solid var(--color-border);background:var(--color-surface-2);transition:background 0.15s ease" onmouseover="this.style.background='var(--color-surface-offset)'" onmouseout="this.style.background='var(--color-surface-2)'">
+      <input type="checkbox" class="copy-item-check" data-id="${t.id}" checked style="width:16px;height:16px;cursor:pointer;accent-color:var(--color-primary);flex-shrink:0" onchange="updateCopyCount()">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:var(--text-sm);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${t.desc}${t.recurrente ? ' <span title=\'Fijo\' style=\'color:var(--color-primary)\'>⭐</span>' : ''}</div>
+        <div style="font-size:var(--text-xs);color:var(--color-text-faint)">${t.category}</div>
+      </div>
+      <span style="font-family:var(--font-mono);font-size:var(--text-sm);font-weight:700;color:${color};flex-shrink:0">${sign}${fmtEUR(t.amount,2)}</span>
+    </label>`;
+  }).join('');
+
+  // Check/uncheck select-all
+  const checks = list.querySelectorAll('.copy-item-check');
+  document.getElementById('copy-select-all').checked = checks.length > 0 && [...checks].every(c => c.checked);
+  updateCopyCount();
+}
+
+function toggleSelectAll(checked) {
+  document.querySelectorAll('.copy-item-check').forEach(c => c.checked = checked);
+  updateCopyCount();
+}
+
+function updateCopyCount() {
+  const total = document.querySelectorAll('.copy-item-check').length;
+  const selected = document.querySelectorAll('.copy-item-check:checked').length;
+  document.getElementById('copy-selected-count').textContent = `${selected} de ${total} seleccionados`;
+  // Sync select-all
+  document.getElementById('copy-select-all').checked = total > 0 && selected === total;
+  document.getElementById('copy-select-all').indeterminate = selected > 0 && selected < total;
+}
+
+function confirmCopy() {
+  const selectedIds = [...document.querySelectorAll('.copy-item-check:checked')].map(c => parseInt(c.dataset.id));
+  if (!selectedIds.length) { showToast('error', 'Selecciona al menos un movimiento'); return; }
+
+  const m = state.currentMonth, y = state.currentYear;
+  let copied = 0;
+  selectedIds.forEach(id => {
+    const orig = prevMonthTxs.find(t => t.id === id);
+    if (!orig) return;
+    // Adjust date to current month (same day, capped to last day of month)
+    const origDay = new Date(orig.date + 'T00:00:00').getDate();
+    const lastDay = new Date(y, m + 1, 0).getDate();
+    const day = Math.min(origDay, lastDay);
+    const newDate = `${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+    state.transactions.push({
+      id: Date.now() + copied,
+      type: orig.type,
+      date: newDate,
+      desc: orig.desc,
+      category: orig.category,
+      amount: orig.amount,
+    });
+    copied++;
+  });
+
+  saveState();
+  closeModal('modal-copy-month');
+  renderGastos();
+  showToast('success', `${copied} movimiento${copied !== 1 ? 's' : ''} copiado${copied !== 1 ? 's' : ''} correctamente`);
+}
+
+
+// ===== COMPRAS DCA =====
+let comprasTab = 'BTC';
+
+function setComprasTab(asset) {
+  comprasTab = asset;
+  ['BTC','XAUT'].forEach(a => {
+    const btn = document.getElementById('ctab-' + a);
+    if (btn) btn.className = 'btn btn-sm ' + (a === asset ? 'btn-primary' : 'btn-ghost');
+  });
+  renderCompras();
+}
+
+function calcCompraTotal() {
+  const qty = parseFloat(document.getElementById('compra-qty').value) || 0;
+  const price = parseFloat(document.getElementById('compra-price').value) || 0;
+  if (qty && price) document.getElementById('compra-total').value = (qty * price).toFixed(2);
+}
+function calcCompraFromTotal() {
+  const total = parseFloat(document.getElementById('compra-total').value) || 0;
+  const price = parseFloat(document.getElementById('compra-price').value) || 0;
+  if (total && price) document.getElementById('compra-qty').value = (total / price).toFixed(8);
+}
+
+function calcBreakeven(compras) {
+  // Weighted average price = total cost / total qty
+  const totalQty = compras.reduce((s, c) => s + c.qty, 0);
+  const totalCost = compras.reduce((s, c) => s + c.qty * c.price, 0);
+  return totalQty > 0 ? totalCost / totalQty : 0;
+}
+
+function renderCompras() {
+  const asset = comprasTab;
+  const compras = (state.compras || []).filter(c => c.asset === asset).sort((a,b) => new Date(a.date) - new Date(b.date));
+  const curPrice = asset === 'BTC' ? (state.prices.BTC || 0) : (state.prices.XAUT || 0);
+  const assetColor = asset === 'BTC' ? 'var(--color-btc)' : 'var(--color-gold)';
+  const symbol = asset === 'BTC' ? '₿' : 'Au';
+
+  document.getElementById('compras-table-title').textContent = `Compras ${asset}`;
+
+  const totalQty = compras.reduce((s, c) => s + c.qty, 0);
+  const totalCost = compras.reduce((s, c) => s + c.qty * c.price, 0);
+  const breakeven = totalQty > 0 ? totalCost / totalQty : 0;
+  const curValue = totalQty * curPrice;
+  const pnl = curValue - totalCost;
+  const pnlPct = totalCost > 0 ? (pnl / totalCost) * 100 : 0;
+  const diffPct = breakeven > 0 ? ((curPrice - breakeven) / breakeven) * 100 : 0;
+
+  document.getElementById('dca-total-qty').textContent = totalQty.toFixed(asset === 'BTC' ? 8 : 4);
+  document.getElementById('dca-total-qty-label').textContent = asset;
+  document.getElementById('dca-capital').textContent = fmtUSD(totalCost, 0);
+  document.getElementById('dca-breakeven').textContent = fmtUSD(breakeven, 2);
+  document.getElementById('dca-current-price').textContent = fmtUSD(curPrice, 2);
+
+  const vsBE = document.getElementById('dca-vs-breakeven');
+  vsBE.textContent = breakeven > 0 ? `${diffPct >= 0 ? '▲' : '▼'} ${Math.abs(diffPct).toFixed(2)}% vs equilibrio` : '—';
+  vsBE.className = 'kpi-delta ' + (diffPct >= 0 ? 'delta-up' : 'delta-down');
+
+  document.getElementById('dca-current-value').textContent = fmtUSD(curValue, 0);
+  document.getElementById('dca-pnl').textContent = (pnl >= 0 ? '+' : '') + fmtUSD(pnl, 0);
+  document.getElementById('dca-pnl').className = 'kpi-value ' + (pnl >= 0 ? 'balance-positive' : 'balance-negative');
+  document.getElementById('dca-pnl-pct').textContent = fmtPct(pnlPct);
+  document.getElementById('dca-pnl-pct').className = 'kpi-delta ' + deltaClass(pnl);
+
+  // Breakeven bar
+  const badge = document.getElementById('dca-breakeven-badge');
+  badge.textContent = diffPct >= 0 ? `✅ +${diffPct.toFixed(2)}% sobre tu entrada` : `⚠️ ${diffPct.toFixed(2)}% bajo tu entrada`;
+  badge.style.color = diffPct >= 0 ? 'var(--color-success)' : 'var(--color-error)';
+  // Bar: show % progress breakeven → current (or inverse)
+  const barPct = breakeven > 0 ? Math.min(Math.max((curPrice / (breakeven * 2)) * 100, 0), 100) : 50;
+  document.getElementById('dca-breakeven-bar').style.width = barPct + '%';
+  document.getElementById('dca-breakeven-bar').style.background = diffPct >= 0 ? 'var(--color-success)' : 'var(--color-error)';
+  document.getElementById('dca-bar-left').textContent = `Equilibrio: ${fmtUSD(breakeven, 0)}`;
+  document.getElementById('dca-bar-right').textContent = `Actual: ${fmtUSD(curPrice, 0)}`;
+
+  // Bar chart - qty per purchase
+  destroyChart('dcaBar');
+  if (compras.length > 0) {
+    const textMuted = getComputedStyle(document.documentElement).getPropertyValue('--color-text-muted').trim();
+    const ctx = document.getElementById('chartDcaBar').getContext('2d');
+    charts.dcaBar = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: compras.map(c => { const d = new Date(c.date+'T00:00:00'); return d.getDate()+'/'+(d.getMonth()+1)+'/'+(d.getFullYear()%100); }),
+        datasets: [{
+          label: 'Cantidad',
+          data: compras.map(c => c.qty),
+          backgroundColor: asset === 'BTC' ? 'rgba(247,147,26,0.8)' : 'rgba(212,175,55,0.8)',
+          borderRadius: 4
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: textMuted, font:{size:10} }, grid:{display:false} },
+          y: { ticks: { color: textMuted, font:{size:10} }, grid:{color:'rgba(128,128,128,0.1)'} }
+        }
+      }
+    });
+
+    // Line chart - cumulative average price
+    const cumAvg = [];
+    let runQty = 0, runCost = 0;
+    compras.forEach(c => { runQty += c.qty; runCost += c.qty * c.price; cumAvg.push(runCost / runQty); });
+    destroyChart('dcaLine');
+    const ctx2 = document.getElementById('chartDcaLine').getContext('2d');
+    charts.dcaLine = new Chart(ctx2, {
+      type: 'line',
+      data: {
+        labels: compras.map(c => { const d = new Date(c.date+'T00:00:00'); return d.getDate()+'/'+(d.getMonth()+1)+'/'+(d.getFullYear()%100); }),
+        datasets: [
+          {
+            label: 'Precio medio acum.',
+            data: cumAvg,
+            borderColor: asset === 'BTC' ? '#f7931a' : '#d4af37',
+            backgroundColor: asset === 'BTC' ? 'rgba(247,147,26,0.1)' : 'rgba(212,175,55,0.1)',
+            fill: true, tension: 0.4, pointRadius: 4
+          },
+          {
+            label: 'Precio actual',
+            data: Array(compras.length).fill(curPrice),
+            borderColor: 'rgba(90,168,50,0.8)',
+            borderDash: [6, 3],
+            borderWidth: 2, pointRadius: 0, fill: false
+          }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: textMuted, font:{size:10} } } },
+        scales: {
+          x: { ticks: { color: textMuted, font:{size:10} }, grid:{display:false} },
+          y: { ticks: { color: textMuted, font:{size:10}, callback: v => '$'+v.toLocaleString('es-ES',{maximumFractionDigits:0}) }, grid:{color:'rgba(128,128,128,0.1)'} }
+        }
+      }
+    });
+  } else {
+    destroyChart('dcaLine');
+    destroyChart('dcaBar');
+  }
+
+  // Table
+  const tbody = document.getElementById('compras-table-body');
+  if (!compras.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:var(--color-text-faint);padding:var(--space-8)">Sin compras registradas. Añade tu primera compra de ${asset}.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = [...compras].reverse().map(c => {
+    const total = c.qty * c.price;
+    const curVal = c.qty * curPrice;
+    const rowPnl = curVal - total;
+    const d = new Date(c.date+'T00:00:00');
+    return `<tr>
+      <td style="color:var(--color-text-faint);font-size:var(--text-xs)">${d.getDate().toString().padStart(2,'0')}/${(d.getMonth()+1).toString().padStart(2,'0')}/${d.getFullYear()}</td>
+      <td class="num" style="font-weight:700;color:${assetColor}">${c.qty.toFixed(asset==='BTC'?8:4)}</td>
+      <td class="num">${fmtUSD(c.price,2)}</td>
+      <td class="num">${fmtUSD(total,2)}</td>
+      <td style="font-size:var(--text-xs);color:var(--color-text-muted)">${c.exchange||'—'}</td>
+      <td style="font-size:var(--text-xs);color:var(--color-text-muted)">${c.notes||'—'}</td>
+      <td class="num ${rowPnl>=0?'balance-positive':'balance-negative'}" style="font-weight:700">${rowPnl>=0?'+':''}${fmtUSD(rowPnl,0)}</td>
+      <td style="display:flex;gap:var(--space-2)">
+        <button class="btn btn-ghost btn-sm" onclick="openEditCompra(${c.id})" title="Editar"><i data-lucide="pencil" style="width:12px;height:12px;"></i></button>
+        <button class="btn btn-danger btn-sm" onclick="deleteCompra(${c.id})" title="Eliminar"><i data-lucide="trash-2" style="width:12px;height:12px;"></i></button>
+      </td>
+    </tr>`;
+  }).join('');
+  lucide.createIcons();
+}
+
+function addCompra() {
+  const asset = document.getElementById('compra-asset').value;
+  const date = document.getElementById('compra-date').value;
+  const qty = parseFloat(document.getElementById('compra-qty').value);
+  const price = parseFloat(document.getElementById('compra-price').value);
+  const exchange = document.getElementById('compra-exchange').value.trim();
+  const notes = document.getElementById('compra-notes').value.trim();
+  const addPosition = document.getElementById('compra-add-position').checked;
+  if (!date || !qty || !price) { showToast('error', 'Fecha, cantidad y precio son obligatorios'); return; }
+
+  const id = Date.now();
+  if (!state.compras) state.compras = [];
+  state.compras.push({ id, asset, date, qty, price, exchange, notes });
+
+  // Auto-update positions: recalculate weighted average
+  if (addPosition) {
+    const existing = state.positions.filter(p => p.asset === asset);
+    const totalQtyBefore = existing.reduce((s,p)=>s+p.qty, 0);
+    const totalCostBefore = existing.reduce((s,p)=>s+p.qty*p.entry, 0);
+    const newTotalQty = totalQtyBefore + qty;
+    const newTotalCost = totalCostBefore + qty * price;
+    const newAvgEntry = newTotalQty > 0 ? newTotalCost / newTotalQty : price;
+    // Remove existing positions for this asset and replace with one consolidated
+    state.positions = state.positions.filter(p => p.asset !== asset);
+    state.positions.push({
+      id: Date.now() + 1,
+      asset,
+      qty: newTotalQty,
+      entry: parseFloat(newAvgEntry.toFixed(2)),
+      notes: `DCA consolidado (${state.compras.filter(c=>c.asset===asset).length} compras)`
+    });
+  }
+
+  saveState();
+  closeModal('modal-add-compra');
+  ['compra-qty','compra-price','compra-total','compra-exchange','compra-notes'].forEach(id => document.getElementById(id).value = '');
+  comprasTab = asset;
+  setComprasTab(asset);
+  showToast('success', addPosition ? 'Compra registrada y posición actualizada' : 'Compra registrada');
+}
+
+function openEditCompra(id) {
+  const c = (state.compras||[]).find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('edit-compra-id').value = id;
+  document.getElementById('edit-compra-asset').value = c.asset;
+  document.getElementById('edit-compra-date').value = c.date;
+  document.getElementById('edit-compra-qty').value = c.qty;
+  document.getElementById('edit-compra-price').value = c.price;
+  document.getElementById('edit-compra-exchange').value = c.exchange || '';
+  document.getElementById('edit-compra-notes').value = c.notes || '';
+  openModal('modal-edit-compra');
+}
+
+function saveEditCompra() {
+  const id = parseInt(document.getElementById('edit-compra-id').value);
+  const asset = document.getElementById('edit-compra-asset').value;
+  const date = document.getElementById('edit-compra-date').value;
+  const qty = parseFloat(document.getElementById('edit-compra-qty').value);
+  const price = parseFloat(document.getElementById('edit-compra-price').value);
+  const exchange = document.getElementById('edit-compra-exchange').value.trim();
+  const notes = document.getElementById('edit-compra-notes').value.trim();
+  if (!date || !qty || !price) { showToast('error', 'Completa los campos obligatorios'); return; }
+  const idx = (state.compras||[]).findIndex(c => c.id === id);
+  if (idx === -1) return;
+  const oldAsset = state.compras[idx].asset;
+  state.compras[idx] = { id, asset, date, qty, price, exchange, notes };
+  // Recalculate position for affected asset(s)
+  [oldAsset, asset].filter((a,i,arr)=>arr.indexOf(a)===i).forEach(a => recalcPositionFromCompras(a));
+  saveState();
+  closeModal('modal-edit-compra');
+  renderCompras();
+  showToast('success', 'Compra actualizada');
+}
+
+function deleteCompra(id) {
+  const c = (state.compras||[]).find(x => x.id === id);
+  if (!c) return;
+  const asset = c.asset;
+  state.compras = state.compras.filter(x => x.id !== id);
+  recalcPositionFromCompras(asset);
+  saveState();
+  renderCompras();
+  showToast('success', 'Compra eliminada');
+}
+
+function recalcPositionFromCompras(asset) {
+  const compras = (state.compras||[]).filter(c => c.asset === asset);
+  state.positions = state.positions.filter(p => p.asset !== asset);
+  if (compras.length > 0) {
+    const totalQty = compras.reduce((s,c)=>s+c.qty, 0);
+    const totalCost = compras.reduce((s,c)=>s+c.qty*c.price, 0);
+    const avgEntry = totalQty > 0 ? totalCost/totalQty : 0;
+    state.positions.push({
+      id: Date.now(),
+      asset, qty: totalQty,
+      entry: parseFloat(avgEntry.toFixed(2)),
+      notes: `DCA consolidado (${compras.length} compras)`
+    });
+  }
+}
+
+// ===== EXPORT / IMPORT =====
+function exportData() {
+  const data = {
+    version: 1,
+    exportDate: new Date().toISOString(),
+    positions: state.positions,
+    bots: state.bots,
+    transactions: state.transactions,
+    creditos: state.creditos,
+    compras: state.compras,
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `investtrack_backup_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('success', 'Datos exportados correctamente');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.positions) state.positions = data.positions;
+      if (data.bots) state.bots = data.bots;
+      if (data.transactions) state.transactions = data.transactions;
+      if (data.creditos) state.creditos = data.creditos;
+      if (data.compras) state.compras = data.compras;
+      saveState();
+      // Re-render all pages so data is fresh everywhere
+      renderPortfolio();
+      renderPositions();
+      renderBots();
+      renderGastos();
+      renderBalance();
+      renderCreditos();
+      renderCompras();
+      showToast('success', 'Datos importados correctamente');
+    } catch(err) {
+      showToast('error', 'Error al importar el archivo');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ===== INIT =====
+async function init() {
+  const hasData = loadState();
+  if (!hasData) initDemoData(); // solo carga demo si no hay datos guardados
+  lucide.createIcons();
+  await fetchPrices();
+  renderPortfolio();
+  // Auto-refresh every 30s
+  setInterval(async () => {
+    await fetchPrices();
+    const active = document.querySelector('.page.active');
+    if (active && active.id === 'page-portfolio') renderPortfolio();
+    if (active && active.id === 'page-positions') renderPositions();
+    if (active && active.id === 'page-compras') renderCompras();
+  }, 30000);
+}
+
+init();
+</script>
+</body>
+</html>
